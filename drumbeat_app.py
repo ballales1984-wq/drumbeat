@@ -22,6 +22,7 @@ from midi_writer import (
 )
 from library import load_library, save_library, import_midi_file
 from audio_preview import render_preview_audio, AudioPlayer, set_kit, get_kit_names
+from humanizer import create_humanizer, apply_humanization_to_pattern, VELOCITY
 
 DRUM_CHANNEL = 9
 
@@ -160,6 +161,12 @@ class DrumBeatApp:
         self.library = load_library()
         self.pattern = Pattern(4, 4, "semicroma", BARS_DEFAULT)
         self.audio_player = AudioPlayer()
+        
+        # Humanizer state
+        self.humanizer_style = "human"
+        self.humanized_events = None
+        self.preview_humanized = tk.BooleanVar(value=False)
+        self.export_humanized = tk.BooleanVar(value=False)
 
         top = ttk.Frame(root)
         top.pack(pady=8, fill=tk.X, padx=10)
@@ -212,6 +219,25 @@ class DrumBeatApp:
         )
         self.kit_combo.pack(side=tk.LEFT, padx=5)
         self.kit_combo.bind("<<ComboboxSelected>>", self.on_kit_change)
+
+        # Humanizer controls frame
+        humanizer_frame = ttk.Frame(root)
+        humanizer_frame.pack(pady=4, fill=tk.X, padx=10)
+        
+        ttk.Label(humanizer_frame, text="Humanize:").pack(side=tk.LEFT)
+        self.humanize_style_var = tk.StringVar(value="human")
+        self.humanize_style_combo = ttk.Combobox(
+            humanizer_frame, textvariable=self.humanize_style_var,
+            values=["none", "tight", "human", "loose", "dilla", "hiphop", "jazz", "funk", "afrobeat"],
+            state="readonly", width=12,
+        )
+        self.humanize_style_combo.pack(side=tk.LEFT, padx=5)
+        self.humanize_style_combo.bind("<<ComboboxSelected>>", self.on_humanize_style_change)
+        
+        ttk.Button(humanizer_frame, text="Apply Humanize", command=self.apply_humanize).pack(side=tk.LEFT, padx=5)
+        
+        ttk.Checkbutton(humanizer_frame, text="Preview humanizzato", variable=self.preview_humanized, command=self.update_preview).pack(side=tk.LEFT, padx=10)
+        ttk.Checkbutton(humanizer_frame, text="Export MIDI humanizzato", variable=self.export_humanized).pack(side=tk.LEFT, padx=5)
 
         self.grid_frame = ttk.Frame(root)
         self.grid_frame.pack(pady=10, fill=tk.BOTH, expand=True, padx=10)

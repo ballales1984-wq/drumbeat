@@ -67,6 +67,26 @@ KITS = {
         "tom_mid":  ["kick.wav"],
         "tom_low":  ["kick.wav"],
     },
+    "rock": {
+        "kick":     ["bounce-kick-01.wav", "bounce-kick-02.wav", "bounce-kick-03.wav"],
+        "snare":    ["bounce-snare-01.wav", "bounce-snare-02.wav", "bounce-snare-03.wav"],
+        "hihat":    ["hi-hat-closed-01.wav"],
+        "ride":     ["fx-cymbal.wav"],
+        "crash":    ["fx-cymbal.wav"],
+        "tom_high": ["perc-high-tom.wav"],
+        "tom_mid":  ["lt25.wav"],
+        "tom_low":  ["perc-low-tom.wav"],
+    },
+    "jazz": {
+        "kick":     ["vintage-kick-01.wav", "vintage-kick-02.wav", "vintage-kick-03.wav"],
+        "snare":    ["vintage-snare-01.wav", "vintage-snare-02.wav", "vintage-snare-03.wav"],
+        "hihat":    ["hi-hat-closed-01.wav", "ch-lofi.wav"],
+        "ride":     ["fx-cymbal.wav"],
+        "crash":    ["fx-cymbal.wav"],
+        "tom_high": ["perc-high-tom.wav"],
+        "tom_mid":  ["ht00-lofi.wav"],
+        "tom_low":  ["lt00-lofi.wav"],
+    },
 }
 
 _current_kit = "acoustic"
