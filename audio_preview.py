@@ -21,20 +21,64 @@ NOTES = {
     "tom_low":  41,
 }
 
-SAMPLE_FILES = {
-    "kick":     "kick.wav",
-    "snare":    "snare.wav",
-    "hihat":    "hihat.wav",
-    "ride":     "ride.wav",
-    "crash":    "crash.wav",
-    "tom_high": "kick.wav",
-    "tom_mid":  "kick.wav",
-    "tom_low":  "kick.wav",
+KITS = {
+    "hard-trap": {
+        "kick":     "hard-kick-01.wav",
+        "snare":    "hard-snare-01.wav",
+        "hihat":    "hi-hat-closed-01.wav",
+        "ride":     "fx-cymbal.wav",
+        "crash":    "fx-cymbal.wav",
+        "tom_high": "hard-kick-01.wav",
+        "tom_mid":  "hard-kick-01.wav",
+        "tom_low":  "hard-kick-01.wav",
+    },
+    "bounce": {
+        "kick":     "bounce-kick-01.wav",
+        "snare":    "bounce-snare-01.wav",
+        "hihat":    "hi-hat-closed-01.wav",
+        "ride":     "fx-cymbal.wav",
+        "crash":    "fx-cymbal.wav",
+        "tom_high": "bounce-kick-01.wav",
+        "tom_mid":  "bounce-kick-01.wav",
+        "tom_low":  "bounce-kick-01.wav",
+    },
+    "soulful-vintage": {
+        "kick":     "vintage-kick-01.wav",
+        "snare":    "vintage-snare-01.wav",
+        "hihat":    "hi-hat-closed-01.wav",
+        "ride":     "fx-cymbal.wav",
+        "crash":    "fx-cymbal.wav",
+        "tom_high": "perc-high-tom.wav",
+        "tom_mid":  "ht00-lofi.wav",
+        "tom_low":  "lt00-lofi.wav",
+    },
+    "acoustic": {
+        "kick":     "kick.wav",
+        "snare":    "snare.wav",
+        "hihat":    "hihat.wav",
+        "ride":     "ride.wav",
+        "crash":    "crash.wav",
+        "tom_high": "kick.wav",
+        "tom_mid":  "kick.wav",
+        "tom_low":  "kick.wav",
+    },
 }
+
+_current_kit = "acoustic"
+
+
+def set_kit(kit_name):
+    global _current_kit
+    if kit_name in KITS:
+        _current_kit = kit_name
+        _sound_cache.clear()
+
+
+def get_kit_names():
+    return list(KITS.keys())
 
 
 def _load_wav(path):
-    """Legge un file WAV mono e restituisce la lista di campioni normalizzati [-1, 1]."""
     samples = []
     with wave.open(path, 'rb') as wf:
         n_frames = wf.getnframes()
@@ -60,11 +104,12 @@ _sound_cache = {}
 def _get_sound(inst):
     if inst in _sound_cache:
         return _sound_cache[inst]
-    fname = SAMPLE_FILES.get(inst)
+    kit = KITS.get(_current_kit, {})
+    fname = kit.get(inst)
     if fname is None:
         _sound_cache[inst] = []
         return []
-    path = os.path.join(SAMPLES_DIR, fname)
+    path = os.path.join(SAMPLES_DIR, _current_kit, fname)
     if not os.path.exists(path):
         _sound_cache[inst] = []
         return []
@@ -75,7 +120,7 @@ def _get_sound(inst):
 
 def render_preview_audio(pattern, bpm):
     """
-    Renderisce l'anteprima audio del pattern usando i sample WAV reali.
+    Renderisce l'anteprima audio del pattern usando i sample WAV del kit corrente.
     Restituisce il path del file WAV temporaneo.
     """
     sub_tick = NOTE_VALUES[pattern.subdivision]

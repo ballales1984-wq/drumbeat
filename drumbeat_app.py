@@ -16,7 +16,7 @@ from midi_writer import (
     save_midi,
 )
 from library import load_library, save_library, import_midi_file
-from audio_preview import render_preview_audio, AudioPlayer
+from audio_preview import render_preview_audio, AudioPlayer, set_kit, get_kit_names
 
 DRUM_CHANNEL = 9
 
@@ -199,6 +199,15 @@ class DrumBeatApp:
         self.bpm_var = tk.IntVar(value=BPM_DEFAULT)
         ttk.Spinbox(top2, from_=40, to=300, textvariable=self.bpm_var, width=5).pack(side=tk.LEFT, padx=5)
 
+        ttk.Label(top2, text="Kit:").pack(side=tk.LEFT, padx=(15, 0))
+        self.kit_var = tk.StringVar(value="acoustic")
+        self.kit_combo = ttk.Combobox(
+            top2, textvariable=self.kit_var,
+            values=get_kit_names(), state="readonly", width=14,
+        )
+        self.kit_combo.pack(side=tk.LEFT, padx=5)
+        self.kit_combo.bind("<<ComboboxSelected>>", self.on_kit_change)
+
         self.grid_frame = ttk.Frame(root)
         self.grid_frame.pack(pady=10, fill=tk.BOTH, expand=True, padx=10)
 
@@ -270,6 +279,9 @@ class DrumBeatApp:
         self._reset_grid_data(self.pattern.spb * self.pattern.bars)
         self.rebuild_grid()
         self.update_preview()
+
+    def on_kit_change(self, _e=None):
+        set_kit(self.kit_var.get())
 
     def rebuild_grid(self):
         for w in self.grid_frame.winfo_children():
