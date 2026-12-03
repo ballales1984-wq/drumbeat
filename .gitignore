@@ -3,6 +3,7 @@ __pycache__/
 *.pyo
 *.mid
 *.wav
+!samples/*.wav
 export/
 *.tmp
 *.log
