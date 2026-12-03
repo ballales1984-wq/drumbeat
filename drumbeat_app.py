@@ -6,6 +6,7 @@ import MIDI files into a library, and export patterns as MIDI.
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import os
+from time import monotonic
 
 from midi_writer import (
     PPQN,
@@ -181,6 +182,8 @@ class DrumBeatApp:
         self.pattern_chain = []  # List of (pattern_name, repeat_count)
         self.chain_playing = False
         self.chain_current_index = 0
+        self._preview_loop_duration = 0.0
+        self._preview_start_mono = 0.0
 
         top = ttk.Frame(root)
         top.pack(pady=8, fill=tk.X, padx=10)
@@ -790,16 +793,58 @@ class DrumBeatApp:
         self.stop_preview()
 
     def chain_export_midi(self):
-        """Export the entire pattern chain as a single MIDI file."""
+        """Export the entire pattern chain as a single type 1 MIDI file."""
         if not self.pattern_chain:
             messagebox.showinfo("DrumBeat", "La catena è vuota.")
             return
-        
-        # Build combined pattern
-        # For simplicity, export each pattern sequentially in a type 1 MIDI
-        # This is a simplified version - a full implementation would merge events
-        messagebox.showinfo("DrumBeat", "Export catena MIDI: funzionalità base implementata.\nPer export completo serve merge eventi multi-pattern.")
-        # TODO: Full chain MIDI export implementation
+
+        # Merge all chain entries (with repeats) into per-instrument event lists,
+        # offsetting each entry by its cumulative tick position.
+        merged_by_inst = {inst: [] for inst in NOTES}
+        cumulative_tick = 0
+        first_pattern = None
+        for name, repeat in self.pattern_chain:
+            data = self.library.get(name)
+            if not data:
+                continue
+            pat = Pattern.from_dict(data)
+            if first_pattern is None:
+                first_pattern = pat
+            sub_tick = NOTE_VALUES[pat.subdivision]
+            by_inst = pat.events_by_instrument()
+            for r in range(repeat):
+                for inst in NOTES:
+                    for tick, msg in by_inst[inst]:
+                        merged_by_inst[inst].append((tick + cumulative_tick, msg))
+                cumulative_tick += pat.spb * pat.bars * sub_tick
+
+        if first_pattern is None:
+            messagebox.showwarning("DrumBeat", "Nessun pattern valido nella catena.")
+            return
+
+        for inst in NOTES:
+            merged_by_inst[inst].sort(key=lambda e: e[0])
+
+        bpm = self.bpm_var.get()
+        instrument_events = [
+            (NOTE_LABELS_UI[inst], merged_by_inst[inst]) for inst in NOTES
+        ]
+
+        default_path = self._default_filename()
+        path = filedialog.asksaveasfilename(
+            defaultextension=".mid",
+            filetypes=[("MIDI file", "*.mid")],
+            title="Salva catena MIDI",
+            initialfile=os.path.basename(default_path),
+            initialdir=os.path.dirname(default_path),
+        )
+        if not path:
+            return
+        save_midi(
+            path, bpm, first_pattern.num, first_pattern.den,
+            instrument_events, PPQN, format_type=1,
+        )
+        messagebox.showinfo("DrumBeat", f"Catena esportata: {path}")
 
     # ===== MIDI Input Methods =====
     def get_midi_inputs(self):
@@ -907,21 +952,24 @@ class DrumBeatApp:
             self.midi_record_step_pos += 1
             
         else:
-            # Live recording: quantize to grid based on current playback position
-            # For simplicity, use step recording position but with finer quantization
-            total = self.pattern.spb * self.pattern.bars
-            # Find nearest step based on quantization
+            # Live recording: quantize the incoming note to the grid step that
+            # matches the current playback position. If the preview is not
+            # playing, fall back to the sequential step position.
             quant = self.midi_quantize_var.get()
-            # In live mode, we'd ideally sync to playback, but for now use step position
-            if self.midi_record_step_pos >= total:
-                self.midi_record_step_pos = 0
-            
+            total = self.pattern.spb * self.pattern.bars
+            if self.audio_player.is_playing():
+                sub_tick = NOTE_VALUES[self.pattern.subdivision]
+                play_tick = self._playback_tick()
+                idx = int(play_tick // sub_tick) % total
+            else:
+                idx = self.midi_record_step_pos % total
+
             self.save_state()
-            self.pattern.grid[inst][self.midi_record_step_pos] = quant
-            self.pattern.vel[inst][self.midi_record_step_pos] = velocity
-            self.refresh_cell(inst, self.midi_record_step_pos)
+            self.pattern.grid[inst][idx] = quant
+            self.pattern.vel[inst][idx] = velocity
+            self.refresh_cell(inst, idx)
             self.update_preview()
-            self.midi_record_step_pos += 1
+            self.midi_record_step_pos = (idx + 1) % total
 
     def toggle_cell(self, inst, idx):
         self.save_state()
@@ -1055,9 +1103,25 @@ class DrumBeatApp:
                 path = render_preview_audio_humanized(self.pattern, bpm, self.humanized_events)
             else:
                 path = render_preview_audio(self.pattern, bpm)
-            self.audio_player.play(path)
+            self._preview_loop_duration = self._pattern_duration_sec(bpm)
+            self._preview_start_mono = monotonic()
+            self.audio_player.play(path, loop=True, loop_duration=self._preview_loop_duration)
         except Exception as exc:
             messagebox.showerror("Errore anteprima", f"Impossibile riprodurre l'anteprima:\n{exc}")
+
+    def _pattern_duration_sec(self, bpm):
+        sub_tick = NOTE_VALUES[self.pattern.subdivision]
+        total_ticks = self.pattern.spb * self.pattern.bars * sub_tick
+        return total_ticks * (60.0 / (bpm * PPQN))
+
+    def _playback_tick(self):
+        """Current playback position in ticks, based on the audio preview clock."""
+        if not self.audio_player.is_playing():
+            return 0
+        elapsed = self.audio_player.position()
+        bpm = self.bpm_var.get()
+        ticks_per_sec = bpm * PPQN / 60.0
+        return int(elapsed * ticks_per_sec)
 
     def stop_preview(self):
         self.audio_player.stop()

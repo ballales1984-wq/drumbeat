@@ -8,6 +8,7 @@ import struct
 import os
 import threading
 import winsound
+from time import monotonic as _now
 
 from midi_writer import PPQN, NOTE_VALUES, DRUM_CHANNEL
 
@@ -174,25 +175,27 @@ def render_preview_audio(pattern, bpm):
         bar_offset_ticks = bar * pattern.spb * sub_tick
         for inst in NOTES:
             for i in range(pattern.spb):
-                dur = pattern.grid[inst][i + bar * pattern.spb]
+                gi = i + bar * pattern.spb
+                dur = pattern.grid[inst][gi]
                 if dur is None:
                     continue
                 tick = bar_offset_ticks + i * sub_tick
-                events.append((tick, inst))
+                vel = pattern.vel[inst][gi]
+                vel_scale = (vel / 127.0) if vel else 1.0
+                events.append((tick, inst, vel_scale))
 
     n_samples = int(SAMPLE_RATE * duration_sec)
     buffer = [0.0] * n_samples
 
-    for tick, inst in events:
+    for tick, inst, vel_scale in events:
         start_sample = int(tick * tick_sec * SAMPLE_RATE)
         snd = _get_sound(inst)
         if not snd:
             continue
-        vel = 1.0
         for j, v in enumerate(snd):
             idx = start_sample + j
             if idx < n_samples:
-                buffer[idx] += v * vel
+                buffer[idx] += v * vel_scale
 
     for i in range(len(buffer)):
         if buffer[i] > 1.0:
@@ -279,12 +282,16 @@ class AudioPlayer:
         self._thread = None
         self._path = None
         self._loop = True
+        self._start_time = 0.0
+        self._loop_duration = 0.0
 
-    def play(self, path, loop=True):
+    def play(self, path, loop=True, loop_duration=None):
         self.stop()
         self._playing = True
         self._path = path
         self._loop = loop
+        self._loop_duration = loop_duration or 0.0
+        self._start_time = _now()
         self._thread = threading.Thread(target=self._play_loop, args=(path,), daemon=True)
         self._thread.start()
 
@@ -294,8 +301,10 @@ class AudioPlayer:
                 winsound.PlaySound(path, winsound.SND_FILENAME | winsound.SND_SYNC)
             except Exception:
                 break
-            if not self._loop:
-                break
+            if self._loop:
+                self._start_time = _now()
+                continue
+            break
         self._playing = False
 
     def stop(self):
@@ -308,3 +317,12 @@ class AudioPlayer:
 
     def is_playing(self):
         return self._playing
+
+    def position(self):
+        """Return current playback position in seconds (loops if loop_duration set)."""
+        if not self._playing:
+            return 0.0
+        elapsed = _now() - self._start_time
+        if self._loop_duration > 0:
+            elapsed = elapsed % self._loop_duration
+        return elapsed
