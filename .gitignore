@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+*.mid
+*.wav
+export/
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
