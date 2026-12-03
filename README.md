@@ -38,6 +38,10 @@ Oppure fai doppio click su `avvia_drumbeat.bat` (Windows).
 pip install mido
 ```
 
+## Sample Audio
+
+I sample WAV nella cartella `samples/` sono derivati dal repository [Boochi44/free-drum-samples](https://github.com/Boochi44/free-drum-samples), rilasciati sotto licenza CC0 1.0 (public domain). Puoi usarli, modificarli e ridistribuirli liberamente, anche per usi commerciali, senza attribuzione.
+
 ## Licenza
 
 MIT
