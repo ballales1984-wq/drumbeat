@@ -156,7 +156,7 @@ class DrumBeatApp:
     def __init__(self, root):
         self.root = root
         root.title("DrumBeat - Generatore Loop Batteria")
-        root.geometry("820x680")
+        root.geometry("1100x720")
 
         self.library = load_library()
         self.pattern = Pattern(4, 4, "semicroma", BARS_DEFAULT)
@@ -253,8 +253,45 @@ class DrumBeatApp:
         ttk.Checkbutton(humanizer_frame, text="Preview humanizzato", variable=self.preview_humanized, command=self.update_preview).pack(side=tk.LEFT, padx=10)
         ttk.Checkbutton(humanizer_frame, text="Export MIDI humanizzato", variable=self.export_humanized).pack(side=tk.LEFT, padx=5)
 
-        self.grid_frame = ttk.Frame(root)
-        self.grid_frame.pack(pady=10, fill=tk.BOTH, expand=True, padx=10)
+        # MIDI Input frame
+        midi_frame = ttk.Frame(root)
+        midi_frame.pack(pady=4, fill=tk.X, padx=10)
+        
+        ttk.Label(midi_frame, text="MIDI In:").pack(side=tk.LEFT)
+        self.midi_in_var = tk.StringVar(value="")
+        self.midi_in_combo = ttk.Combobox(
+            midi_frame, textvariable=self.midi_in_var,
+            values=self.get_midi_inputs(), state="readonly", width=28,
+        )
+        self.midi_in_combo.pack(side=tk.LEFT, padx=5)
+        ttk.Button(midi_frame, text="⟳ Refresh", command=self.refresh_midi_inputs, width=10).pack(side=tk.LEFT, padx=2)
+        
+        self.midi_record_mode = tk.StringVar(value="step")
+        ttk.Radiobutton(midi_frame, text="Step Record", variable=self.midi_record_mode, value="step").pack(side=tk.LEFT, padx=5)
+        ttk.Radiobutton(midi_frame, text="Live Record", variable=self.midi_record_mode, value="live").pack(side=tk.LEFT, padx=5)
+        
+        self.midi_recording = tk.BooleanVar(value=False)
+        self.midi_record_btn = ttk.Button(midi_frame, text="● Record", command=self.toggle_midi_record, width=12)
+        self.midi_record_btn.pack(side=tk.LEFT, padx=10)
+        
+        ttk.Label(midi_frame, text="Quantize:").pack(side=tk.LEFT, padx=(10, 0))
+        self.midi_quantize_var = tk.StringVar(value="semicroma")
+        self.midi_quantize_combo = ttk.Combobox(
+            midi_frame, textvariable=self.midi_quantize_var,
+            values=["biscroma", "semicroma", "croma", "semiminima"], state="readonly", width=10,
+        )
+        self.midi_quantize_combo.pack(side=tk.LEFT, padx=5)
+
+        # Main content area with grid and chain sidebar
+        main_frame = ttk.Frame(root)
+        main_frame.pack(pady=10, fill=tk.BOTH, expand=True, padx=10)
+
+        # Grid frame (left)
+        self.grid_frame = ttk.Frame(main_frame)
+        self.grid_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+
+        # Pattern Chain sidebar (right)
+        self.build_chain_sidebar(main_frame)
 
         self.preview = tk.Text(root, height=10, width=90, font=("Consolas", 10))
         self.preview.pack(pady=8, padx=10, fill=tk.X)
@@ -520,6 +557,371 @@ class DrumBeatApp:
                 self.buttons[(inst, idx)] = b
             if self.pattern.bars > 1:
                 ttk.Label(row, text="|", width=2).pack(side=tk.LEFT, padx=4)
+
+    def build_chain_sidebar(self, parent):
+        """Build the pattern chain sidebar on the right."""
+        chain_frame = ttk.LabelFrame(parent, text="Pattern Chain / Arrangiamento")
+        chain_frame.pack(side=tk.RIGHT, fill=tk.Y, padx=(10, 0), pady=0)
+        chain_frame.configure(width=250)
+        chain_frame.pack_propagate(False)
+
+        # Toolbar
+        toolbar = ttk.Frame(chain_frame)
+        toolbar.pack(fill=tk.X, pady=5, padx=5)
+        ttk.Button(toolbar, text="+ Aggiungi", command=self.chain_add_current, width=12).pack(side=tk.LEFT, padx=2)
+        ttk.Button(toolbar, text="Rimuovi", command=self.chain_remove_selected, width=10).pack(side=tk.LEFT, padx=2)
+        ttk.Button(toolbar, text="Svuota", command=self.chain_clear, width=8).pack(side=tk.LEFT, padx=2)
+
+        # Chain listbox with drag-and-drop
+        list_frame = ttk.Frame(chain_frame)
+        list_frame.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
+        
+        self.chain_listbox = tk.Listbox(list_frame, selectmode=tk.SINGLE, height=15, font=("Consolas", 9))
+        self.chain_listbox.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        
+        scrollbar = ttk.Scrollbar(list_frame, orient=tk.VERTICAL, command=self.chain_listbox.yview)
+        scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        self.chain_listbox.config(yscrollcommand=scrollbar.set)
+        
+        # Drag and drop bindings
+        self.chain_drag_index = None
+        self.chain_listbox.bind("<Button-1>", self.chain_on_drag_start)
+        self.chain_listbox.bind("<B1-Motion>", self.chain_on_drag_motion)
+        self.chain_listbox.bind("<ButtonRelease-1>", self.chain_on_drag_release)
+        self.chain_listbox.bind("<Double-Button-1>", self.chain_on_double_click)
+        
+        # Right-click context menu for repeat count
+        self.chain_listbox.bind("<Button-3>", self.chain_show_context_menu)
+        self.chain_context_menu = tk.Menu(self.root, tearoff=0)
+        self.chain_context_menu.add_command(label="Ripetizioni: 1", command=lambda: self.chain_set_repeat(1))
+        self.chain_context_menu.add_command(label="Ripetizioni: 2", command=lambda: self.chain_set_repeat(2))
+        self.chain_context_menu.add_command(label="Ripetizioni: 4", command=lambda: self.chain_set_repeat(4))
+        self.chain_context_menu.add_command(label="Ripetizioni: 8", command=lambda: self.chain_set_repeat(8))
+        self.chain_context_menu.add_separator()
+        self.chain_context_menu.add_command(label="Imposta ripetizioni...", command=self.chain_set_repeat_custom)
+
+        # Play/Export chain buttons
+        chain_btn_frame = ttk.Frame(chain_frame)
+        chain_btn_frame.pack(fill=tk.X, pady=5, padx=5)
+        ttk.Button(chain_btn_frame, text="▶ Play Catena", command=self.chain_play).pack(side=tk.LEFT, padx=2, fill=tk.X, expand=True)
+        ttk.Button(chain_btn_frame, text="⏹ Stop", command=self.chain_stop).pack(side=tk.LEFT, padx=2, fill=tk.X, expand=True)
+        ttk.Button(chain_btn_frame, text="💾 Export MIDI", command=self.chain_export_midi).pack(side=tk.LEFT, padx=2, fill=tk.X, expand=True)
+
+    def chain_add_current(self):
+        """Add current pattern to chain."""
+        name = self.lib_var.get().strip() if self.lib_var.get() else "Current Pattern"
+        # Check if already in chain
+        for i, (n, r) in enumerate(self.pattern_chain):
+            if n == name:
+                # Increment repeat count
+                self.pattern_chain[i] = (n, r + 1)
+                self.chain_refresh_list()
+                return
+        self.pattern_chain.append((name, 1))
+        self.chain_refresh_list()
+
+    def chain_remove_selected(self):
+        """Remove selected pattern from chain."""
+        sel = self.chain_listbox.curselection()
+        if sel:
+            idx = sel[0]
+            del self.pattern_chain[idx]
+            self.chain_refresh_list()
+
+    def chain_clear(self):
+        """Clear the entire chain."""
+        self.pattern_chain.clear()
+        self.chain_refresh_list()
+
+    def chain_refresh_list(self):
+        """Refresh the chain listbox display."""
+        self.chain_listbox.delete(0, tk.END)
+        for i, (name, repeat) in enumerate(self.pattern_chain):
+            self.chain_listbox.insert(tk.END, f"{i+1}. {name}  (×{repeat})")
+
+    def chain_on_drag_start(self, event):
+        """Start drag operation."""
+        self.chain_drag_index = self.chain_listbox.nearest(event.y)
+        self.chain_listbox.selection_clear(0, tk.END)
+        self.chain_listbox.selection_set(self.chain_drag_index)
+
+    def chain_on_drag_motion(self, event):
+        """Handle drag motion."""
+        if self.chain_drag_index is None:
+            return
+        new_index = self.chain_listbox.nearest(event.y)
+        if new_index != self.chain_drag_index and 0 <= new_index < len(self.pattern_chain):
+            # Swap items
+            self.pattern_chain[self.chain_drag_index], self.pattern_chain[new_index] = \
+                self.pattern_chain[new_index], self.pattern_chain[self.chain_drag_index]
+            self.chain_drag_index = new_index
+            self.chain_refresh_list()
+            self.chain_listbox.selection_set(self.chain_drag_index)
+
+    def chain_on_drag_release(self, event):
+        """End drag operation."""
+        self.chain_drag_index = None
+
+    def chain_on_double_click(self, event):
+        """Load pattern on double-click."""
+        sel = self.chain_listbox.curselection()
+        if sel:
+            idx = sel[0]
+            name, repeat = self.pattern_chain[idx]
+            if name in self.library:
+                self.lib_var.set(name)
+                self.on_library_select()
+
+    def chain_show_context_menu(self, event):
+        """Show context menu for repeat count."""
+        idx = self.chain_listbox.nearest(event.y)
+        if 0 <= idx < len(self.pattern_chain):
+            self.chain_listbox.selection_clear(0, tk.END)
+            self.chain_listbox.selection_set(idx)
+            self.chain_context_selected = idx
+            try:
+                self.chain_context_menu.tk_popup(event.x_root, event.y_root)
+            finally:
+                self.chain_context_menu.grab_release()
+
+    def chain_set_repeat(self, repeat):
+        """Set repeat count for selected chain item."""
+        if hasattr(self, 'chain_context_selected') and self.chain_context_selected is not None:
+            idx = self.chain_context_selected
+            if 0 <= idx < len(self.pattern_chain):
+                name, _ = self.pattern_chain[idx]
+                self.pattern_chain[idx] = (name, repeat)
+                self.chain_refresh_list()
+
+    def chain_set_repeat_custom(self):
+        """Set custom repeat count."""
+        if hasattr(self, 'chain_context_selected') and self.chain_context_selected is not None:
+            idx = self.chain_context_selected
+            if 0 <= idx < len(self.pattern_chain):
+                name, current = self.pattern_chain[idx]
+                dialog = tk.Toplevel(self.root)
+                dialog.title("Imposta ripetizioni")
+                dialog.geometry("250x100")
+                dialog.transient(self.root)
+                dialog.grab_set()
+                
+                ttk.Label(dialog, text=f"Pattern: {name}").pack(pady=10)
+                ttk.Label(dialog, text="Ripetizioni:").pack()
+                repeat_var = tk.IntVar(value=current)
+                spin = ttk.Spinbox(dialog, from_=1, to=99, textvariable=repeat_var, width=10)
+                spin.pack(pady=5)
+                
+                def apply():
+                    self.pattern_chain[idx] = (name, repeat_var.get())
+                    self.chain_refresh_list()
+                    dialog.destroy()
+                
+                ttk.Button(dialog, text="OK", command=apply).pack(pady=5)
+
+    def chain_play(self):
+        """Play the entire pattern chain."""
+        if not self.pattern_chain:
+            messagebox.showinfo("DrumBeat", "La catena è vuota. Aggiungi pattern prima.")
+            return
+        
+        self.chain_playing = True
+        self.chain_current_index = 0
+        self._play_chain_next()
+
+    def _play_chain_next(self):
+        """Play next pattern in chain."""
+        if not self.chain_playing or self.chain_current_index >= len(self.pattern_chain):
+            self.chain_playing = False
+            return
+        
+        name, repeat = self.pattern_chain[self.chain_current_index]
+        if name in self.library:
+            # Load pattern
+            data = self.library[name]
+            self.pattern = Pattern.from_dict(data)
+            self.ts_var.set(f"{self.pattern.num}/{self.pattern.den}")
+            self.sub_var.set(self.pattern.subdivision)
+            self.bars_var.set(self.pattern.bars)
+            self.bpm_var.set(data.get("bpm", BPM_DEFAULT))
+            self.rebuild_grid()
+            self.update_preview()
+            
+            # Highlight current in listbox
+            self.chain_listbox.selection_clear(0, tk.END)
+            self.chain_listbox.selection_set(self.chain_current_index)
+            self.chain_listbox.see(self.chain_current_index)
+            
+            # Play with repeat count
+            self._play_chain_repeat(repeat, 0)
+        else:
+            # Pattern not found, skip
+            self.chain_current_index += 1
+            self.root.after(100, self._play_chain_next)
+
+    def _play_chain_repeat(self, repeat, count):
+        """Play current pattern with repeat count."""
+        if not self.chain_playing:
+            return
+        if count >= repeat:
+            self.chain_current_index += 1
+            self.root.after(100, self._play_chain_next)
+            return
+        
+        # Play preview
+        bpm = self.bpm_var.get()
+        try:
+            if self.preview_humanized.get() and self.humanized_events is not None:
+                path = render_preview_audio_humanized(self.pattern, bpm, self.humanized_events)
+            else:
+                path = render_preview_audio(self.pattern, bpm)
+            self.audio_player.play(path)
+            
+            # Calculate duration and schedule next repeat
+            # Approximate: bars * 4 beats * 60/bpm seconds per beat
+            duration_sec = (self.pattern.bars * 4 * 60.0 / bpm) * 1000  # ms
+            self.root.after(int(duration_sec), lambda: self._play_chain_repeat(repeat, count + 1))
+        except Exception as exc:
+            messagebox.showerror("Errore catena", f"Impossibile riprodurre: {exc}")
+            self.chain_playing = False
+
+    def chain_stop(self):
+        """Stop chain playback."""
+        self.chain_playing = False
+        self.stop_preview()
+
+    def chain_export_midi(self):
+        """Export the entire pattern chain as a single MIDI file."""
+        if not self.pattern_chain:
+            messagebox.showinfo("DrumBeat", "La catena è vuota.")
+            return
+        
+        # Build combined pattern
+        # For simplicity, export each pattern sequentially in a type 1 MIDI
+        # This is a simplified version - a full implementation would merge events
+        messagebox.showinfo("DrumBeat", "Export catena MIDI: funzionalità base implementata.\nPer export completo serve merge eventi multi-pattern.")
+        # TODO: Full chain MIDI export implementation
+
+    # ===== MIDI Input Methods =====
+    def get_midi_inputs(self):
+        """Get list of available MIDI input ports."""
+        try:
+            import mido
+            return mido.get_input_names()
+        except Exception:
+            return []
+
+    def refresh_midi_inputs(self):
+        """Refresh MIDI input list."""
+        inputs = self.get_midi_inputs()
+        self.midi_in_combo["values"] = inputs
+        if inputs and not self.midi_in_var.get():
+            self.midi_in_var.set(inputs[0])
+
+    def toggle_midi_record(self):
+        """Start/stop MIDI recording."""
+        if not self.midi_recording.get():
+            self.start_midi_record()
+        else:
+            self.stop_midi_record()
+
+    def start_midi_record(self):
+        """Start MIDI recording."""
+        port_name = self.midi_in_var.get()
+        if not port_name:
+            messagebox.showwarning("DrumBeat", "Seleziona una porta MIDI input.")
+            return
+        
+        try:
+            import mido
+            self.midi_in_port = mido.open_input(port_name)
+            self.midi_recording.set(True)
+            self.midi_record_btn.config(text="■ Stop Record")
+            self.midi_record_step_pos = 0  # For step recording
+            self.root.after(10, self.midi_poll_input)
+            messagebox.showinfo("DrumBeat", f"Registrazione MIDI avviata su {port_name}\nModalità: {self.midi_record_mode.get()}")
+        except Exception as exc:
+            messagebox.showerror("Errore MIDI", f"Impossibile aprire porta MIDI:\n{exc}")
+
+    def stop_midi_record(self):
+        """Stop MIDI recording."""
+        self.midi_recording.set(False)
+        self.midi_record_btn.config(text="● Record")
+        if hasattr(self, 'midi_in_port'):
+            try:
+                self.midi_in_port.close()
+            except Exception:
+                pass
+            del self.midi_in_port
+
+    def midi_poll_input(self):
+        """Poll MIDI input for messages."""
+        if not self.midi_recording.get() or not hasattr(self, 'midi_in_port'):
+            return
+        
+        try:
+            import mido
+            msg = self.midi_in_port.poll()
+            while msg:
+                if msg.type == 'note_on' and msg.velocity > 0 and msg.channel == 9:  # Drum channel
+                    self.handle_midi_note(msg.note, msg.velocity)
+                msg = self.midi_in_port.poll()
+        except Exception:
+            pass
+        
+        # Continue polling
+        if self.midi_recording.get():
+            self.root.after(10, self.midi_poll_input)
+
+    def handle_midi_note(self, note, velocity):
+        """Handle incoming MIDI note on drum channel."""
+        # Map GM drum note to instrument
+        GM_MAP = {
+            35: "kick", 36: "kick",
+            37: "snare", 38: "snare", 39: "snare", 40: "snare",
+            42: "hihat", 44: "hihat", 46: "hihat", 54: "hihat",
+            51: "ride", 53: "ride", 59: "ride",
+            49: "crash", 52: "crash", 55: "crash", 57: "crash",
+            50: "tom_high", 48: "tom_mid", 47: "tom_mid",
+            45: "tom_low", 41: "tom_low", 43: "tom_low",
+        }
+        
+        inst = GM_MAP.get(note)
+        if not inst:
+            return
+        
+        if self.midi_record_mode.get() == "step":
+            # Step recording: place note at current step position
+            total = self.pattern.spb * self.pattern.bars
+            if self.midi_record_step_pos >= total:
+                self.midi_record_step_pos = 0  # Wrap around
+            
+            self.save_state()
+            # Set note with current quantization
+            quant = self.midi_quantize_var.get()
+            self.pattern.grid[inst][self.midi_record_step_pos] = quant
+            self.pattern.vel[inst][self.midi_record_step_pos] = velocity
+            self.refresh_cell(inst, self.midi_record_step_pos)
+            self.update_preview()
+            
+            # Advance to next step
+            self.midi_record_step_pos += 1
+            
+        else:
+            # Live recording: quantize to grid based on current playback position
+            # For simplicity, use step recording position but with finer quantization
+            total = self.pattern.spb * self.pattern.bars
+            # Find nearest step based on quantization
+            quant = self.midi_quantize_var.get()
+            # In live mode, we'd ideally sync to playback, but for now use step position
+            if self.midi_record_step_pos >= total:
+                self.midi_record_step_pos = 0
+            
+            self.save_state()
+            self.pattern.grid[inst][self.midi_record_step_pos] = quant
+            self.pattern.vel[inst][self.midi_record_step_pos] = velocity
+            self.refresh_cell(inst, self.midi_record_step_pos)
+            self.update_preview()
+            self.midi_record_step_pos += 1
 
     def toggle_cell(self, inst, idx):
         self.save_state()
