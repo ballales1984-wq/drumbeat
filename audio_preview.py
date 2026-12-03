@@ -1,3 +1,8 @@
+"""Audio preview: render a drum pattern to a WAV using kit samples and play it.
+
+Loads per-instrument WAV samples from the samples/ folder, mixes them into a
+buffer according to pattern events, and plays the resulting file via winsound.
+"""
 import wave
 import struct
 import os
@@ -23,44 +28,44 @@ NOTES = {
 
 KITS = {
     "hard-trap": {
-        "kick":     "hard-kick-01.wav",
-        "snare":    "hard-snare-01.wav",
-        "hihat":    "hi-hat-closed-01.wav",
-        "ride":     "fx-cymbal.wav",
-        "crash":    "fx-cymbal.wav",
-        "tom_high": "hard-kick-01.wav",
-        "tom_mid":  "hard-kick-01.wav",
-        "tom_low":  "hard-kick-01.wav",
+        "kick":     ["hard-kick-01.wav", "hard-kick-02.wav", "hard-kick-03.wav"],
+        "snare":    ["hard-snare-01.wav", "hard-snare-02.wav", "hard-snare-03.wav"],
+        "hihat":    ["hi-hat-closed-01.wav", "ch.wav"],
+        "ride":     ["cy5075.wav", "fx-cymbal.wav"],
+        "crash":    ["fx-cymbal.wav"],
+        "tom_high": ["perc-low-tom.wav"],
+        "tom_mid":  ["perc-low-tom.wav"],
+        "tom_low":  ["perc-low-tom.wav"],
     },
     "bounce": {
-        "kick":     "bounce-kick-01.wav",
-        "snare":    "bounce-snare-01.wav",
-        "hihat":    "hi-hat-closed-01.wav",
-        "ride":     "fx-cymbal.wav",
-        "crash":    "fx-cymbal.wav",
-        "tom_high": "bounce-kick-01.wav",
-        "tom_mid":  "bounce-kick-01.wav",
-        "tom_low":  "bounce-kick-01.wav",
+        "kick":     ["bounce-kick-01.wav", "bounce-kick-02.wav", "bounce-kick-03.wav"],
+        "snare":    ["bounce-snare-01.wav", "bounce-snare-02.wav", "bounce-snare-03.wav"],
+        "hihat":    ["hi-hat-closed-01.wav"],
+        "ride":     ["fx-cymbal.wav"],
+        "crash":    ["fx-cymbal.wav"],
+        "tom_high": ["bounce-kick-01.wav"],
+        "tom_mid":  ["bounce-kick-01.wav"],
+        "tom_low":  ["bounce-kick-01.wav"],
     },
     "soulful-vintage": {
-        "kick":     "vintage-kick-01.wav",
-        "snare":    "vintage-snare-01.wav",
-        "hihat":    "hi-hat-closed-01.wav",
-        "ride":     "fx-cymbal.wav",
-        "crash":    "fx-cymbal.wav",
-        "tom_high": "perc-high-tom.wav",
-        "tom_mid":  "ht00-lofi.wav",
-        "tom_low":  "lt00-lofi.wav",
+        "kick":     ["vintage-kick-01.wav", "vintage-kick-02.wav", "vintage-kick-03.wav"],
+        "snare":    ["vintage-snare-01.wav", "vintage-snare-02.wav", "vintage-snare-03.wav"],
+        "hihat":    ["hi-hat-closed-01.wav", "ch-lofi.wav"],
+        "ride":     ["fx-cymbal.wav"],
+        "crash":    ["fx-cymbal.wav"],
+        "tom_high": ["perc-high-tom.wav"],
+        "tom_mid":  ["ht00-lofi.wav"],
+        "tom_low":  ["lt00-lofi.wav"],
     },
     "acoustic": {
-        "kick":     "kick.wav",
-        "snare":    "snare.wav",
-        "hihat":    "hihat.wav",
-        "ride":     "ride.wav",
-        "crash":    "crash.wav",
-        "tom_high": "kick.wav",
-        "tom_mid":  "kick.wav",
-        "tom_low":  "kick.wav",
+        "kick":     ["kick.wav"],
+        "snare":    ["snare.wav"],
+        "hihat":    ["hihat.wav"],
+        "ride":     ["ride.wav"],
+        "crash":    ["crash.wav"],
+        "tom_high": ["kick.wav"],
+        "tom_mid":  ["kick.wav"],
+        "tom_low":  ["kick.wav"],
     },
 }
 
@@ -72,6 +77,7 @@ def set_kit(kit_name):
     if kit_name in KITS:
         _current_kit = kit_name
         _sound_cache.clear()
+        _round_robin.clear()
 
 
 def get_kit_names():
@@ -99,29 +105,34 @@ def _load_wav(path):
 
 
 _sound_cache = {}
+_round_robin = {}
 
 
 def _get_sound(inst):
-    if inst in _sound_cache:
-        return _sound_cache[inst]
     kit = KITS.get(_current_kit, {})
-    fname = kit.get(inst)
-    if fname is None:
-        _sound_cache[inst] = []
+    files = kit.get(inst, [])
+    if not files:
         return []
+    key = (_current_kit, inst)
+    idx = _round_robin.get(key, 0)
+    fname = files[idx % len(files)]
+    _round_robin[key] = idx + 1
+    cache_key = (_current_kit, fname)
+    if cache_key in _sound_cache:
+        return _sound_cache[cache_key]
     path = os.path.join(SAMPLES_DIR, _current_kit, fname)
     if not os.path.exists(path):
-        _sound_cache[inst] = []
+        _sound_cache[cache_key] = []
         return []
     samples = _load_wav(path)
-    _sound_cache[inst] = samples
+    _sound_cache[cache_key] = samples
     return samples
 
 
 def render_preview_audio(pattern, bpm):
-    """
-    Renderisce l'anteprima audio del pattern usando i sample WAV del kit corrente.
-    Restituisce il path del file WAV temporaneo.
+    """Render the pattern preview audio using the current kit's WAV samples.
+
+    Returns the path of the temporary WAV file.
     """
     sub_tick = NOTE_VALUES[pattern.subdivision]
     tick_sec = 60.0 / (bpm * PPQN)

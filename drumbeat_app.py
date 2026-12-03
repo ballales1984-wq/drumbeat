@@ -1,3 +1,8 @@
+"""DrumBeat desktop app: Tkinter grid editor for drum loop patterns.
+
+Lets the user edit a drum grid (instruments x steps), preview audio,
+import MIDI files into a library, and export patterns as MIDI.
+"""
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import os

@@ -1,3 +1,8 @@
+"""MIDI writer helpers: constants, drum message builders, and MIDI file export.
+
+Defines timing constants (PPQN, note values), color/label maps, time signatures,
+and functions to build type 0 / type 1 MIDI files from drum events.
+"""
 TICK_PER_QUARTER = 480
 
 NOTE_VALUES = {
@@ -61,9 +66,9 @@ def note_off_msg(channel, note, velocity):
 
 
 def build_midi_type0(tempo_bpm, ts_num, ts_den, instrument_events, division=PPQN):
-    """
-    instrument_events: lista di (nome_traccia, lista di (tick, messaggio_Mido))
-    Genera MIDI type 0: un'unica traccia con tutti gli eventi mescolati.
+    """Build a type 0 MIDI file: a single track with all events merged.
+
+    instrument_events: list of (track_name, list of (tick, raw_midi_message)).
     """
     mid = MidiFile(type=0, ticks_per_beat=division)
     track = MidiTrack()
@@ -72,7 +77,7 @@ def build_midi_type0(tempo_bpm, ts_num, ts_den, instrument_events, division=PPQN
     track.append(MetaMessage('track_name', name='DrumLoop', time=0))
     track.append(Message('program_change', channel=DRUM_CHANNEL, program=0, time=0))
 
-    # Unire tutti gli eventi e ordinarli per tick
+    # Merge all events and sort them by tick
     merged = []
     for inst_name, events in instrument_events:
         for tick, msg in events:
@@ -92,13 +97,13 @@ def build_midi_type0(tempo_bpm, ts_num, ts_den, instrument_events, division=PPQN
 
 
 def build_midi_type1(tempo_bpm, ts_num, ts_den, instrument_events, division=PPQN):
-    """
-    instrument_events: lista di (nome_traccia, lista di (tick, messaggio_Mido))
-    Genera MIDI type 1: una traccia per strumento.
+    """Build a type 1 MIDI file: one track per instrument.
+
+    instrument_events: list of (track_name, list of (tick, raw_midi_message)).
     """
     mid = MidiFile(type=1, ticks_per_beat=division)
 
-    # Traccia 0: meta events (tempo, time signature)
+    # Track 0: meta events (tempo, time signature)
     track0 = MidiTrack()
     track0.append(MetaMessage('set_tempo', tempo=int(60_000_000 / tempo_bpm), time=0))
     track0.append(MetaMessage('time_signature', numerator=ts_num, denominator=ts_den, time=0))
@@ -106,7 +111,7 @@ def build_midi_type1(tempo_bpm, ts_num, ts_den, instrument_events, division=PPQN
     track0.append(MetaMessage('end_of_track', time=0))
     mid.tracks.append(track0)
 
-    # Tracce strumento
+    # Instrument tracks
     for name, events in instrument_events:
         track = MidiTrack()
         track.append(MetaMessage('track_name', name=name, time=0))
@@ -124,7 +129,7 @@ def build_midi_type1(tempo_bpm, ts_num, ts_den, instrument_events, division=PPQN
 
 
 def _to_mido_msg(raw_bytes, delta_time):
-    """Converte una sequenza di byte MIDI grezzi in un oggetto mido.Message."""
+    """Convert raw MIDI bytes into a mido.Message object."""
     status = raw_bytes[0]
     channel = status & 0x0F
     msg_type = status & 0xF0
@@ -136,7 +141,7 @@ def _to_mido_msg(raw_bytes, delta_time):
     elif msg_type == 0xC0:  # program_change
         return Message('program_change', channel=channel, program=raw_bytes[1], time=delta_time)
     else:
-        # Fallback: messaggio generico
+        # Fallback: generic message
         return Message('note_on', channel=channel, note=0, velocity=0, time=delta_time)
 
 

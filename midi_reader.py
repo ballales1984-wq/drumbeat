@@ -4,6 +4,11 @@ Only what DrumBeat needs: tempo, time signature and drum-channel note onsets.
 Supports format 0 and 1, running status and all channel voice messages.
 """
 
+"""Minimal Standard MIDI File (SMF) reader.
+
+Only what DrumBeat needs: tempo, time signature and drum-channel note onsets.
+Supports format 0 and 1, running status and all channel voice messages.
+"""
 import struct
 
 DRUM_CHANNEL = 9
