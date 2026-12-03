@@ -178,16 +178,27 @@ def render_preview_audio(pattern, bpm):
 class AudioPlayer:
     def __init__(self):
         self._playing = False
+        self._thread = None
         self._path = None
+        self._loop = True
 
-    def play(self, path):
+    def play(self, path, loop=True):
         self.stop()
         self._playing = True
         self._path = path
-        try:
-            winsound.PlaySound(path, winsound.SND_FILENAME | winsound.SND_ASYNC)
-        except Exception:
-            self._playing = False
+        self._loop = loop
+        self._thread = threading.Thread(target=self._play_loop, args=(path,), daemon=True)
+        self._thread.start()
+
+    def _play_loop(self, path):
+        while self._playing:
+            try:
+                winsound.PlaySound(path, winsound.SND_FILENAME | winsound.SND_SYNC)
+            except Exception:
+                break
+            if not self._loop:
+                break
+        self._playing = False
 
     def stop(self):
         self._playing = False
