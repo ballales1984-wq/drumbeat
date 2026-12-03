@@ -21,8 +21,8 @@ from midi_writer import (
     save_midi,
 )
 from library import load_library, save_library, import_midi_file
-from audio_preview import render_preview_audio, AudioPlayer, set_kit, get_kit_names
-from humanizer import create_humanizer, apply_humanization_to_pattern, VELOCITY
+from audio_preview import render_preview_audio, render_preview_audio_humanized, AudioPlayer, set_kit, get_kit_names
+from humanizer import create_humanizer, apply_humanization_to_pattern
 
 DRUM_CHANNEL = 9
 
@@ -167,6 +167,20 @@ class DrumBeatApp:
         self.humanized_events = None
         self.preview_humanized = tk.BooleanVar(value=False)
         self.export_humanized = tk.BooleanVar(value=False)
+        
+        # Undo/Redo stack
+        self.undo_stack = []
+        self.redo_stack = []
+        self.max_undo = 50
+        
+        # Current cell selection for keyboard navigation
+        self.selected_inst = "kick"
+        self.selected_idx = 0
+        
+        # Pattern chain / arrangement
+        self.pattern_chain = []  # List of (pattern_name, repeat_count)
+        self.chain_playing = False
+        self.chain_current_index = 0
 
         top = ttk.Frame(root)
         top.pack(pady=8, fill=tk.X, padx=10)
@@ -255,6 +269,16 @@ class DrumBeatApp:
         self.buttons = {}
         self.rebuild_grid()
         self.update_preview()
+        
+        # Keyboard bindings
+        self.root.bind("<space>", lambda e: self.toggle_play())
+        self.root.bind("<Left>", lambda e: self.navigate_step(-1))
+        self.root.bind("<Right>", lambda e: self.navigate_step(1))
+        self.root.bind("<Control-z>", lambda e: self.undo())
+        self.root.bind("<Control-y>", lambda e: self.redo())
+        self.root.bind("<Control-Z>", lambda e: self.redo())  # Shift+Ctrl+Z
+        # Focus the root to receive key events
+        self.root.focus_set()
 
     def on_library_select(self, _e=None):
         name = self.lib_var.get()
@@ -314,6 +338,136 @@ class DrumBeatApp:
     def on_kit_change(self, _e=None):
         set_kit(self.kit_var.get())
 
+    def on_humanize_style_change(self, _e=None):
+        self.humanizer_style = self.humanize_style_var.get()
+        self.humanized_events = None  # Reset cached humanized events
+
+    def apply_humanize(self):
+        """Apply humanization to the current pattern and cache the events."""
+        if self.humanizer_style == "none":
+            self.humanized_events = None
+            messagebox.showinfo("DrumBeat", "Humanizzazione disabilitata (style=none)")
+            return
+        
+        self.save_state()
+        time_sig = (self.pattern.num, self.pattern.den)
+        humanizer = create_humanizer(self.humanizer_style)
+        self.humanized_events = humanizer.humanize_pattern(self.pattern, time_sig)
+        self.update_preview()
+        messagebox.showinfo("DrumBeat", f"Humanizzazione applicata: {self.humanizer_style}")
+
+    def save_state(self):
+        """Save current pattern state for undo."""
+        import copy
+        state = {
+            'grid': copy.deepcopy(self.pattern.grid),
+            'vel': copy.deepcopy(self.pattern.vel),
+        }
+        self.undo_stack.append(state)
+        if len(self.undo_stack) > self.max_undo:
+            self.undo_stack.pop(0)
+        self.redo_stack.clear()
+
+    def undo(self):
+        """Undo last action."""
+        if not self.undo_stack:
+            return
+        import copy
+        # Save current state to redo stack
+        current_state = {
+            'grid': copy.deepcopy(self.pattern.grid),
+            'vel': copy.deepcopy(self.pattern.vel),
+        }
+        self.redo_stack.append(current_state)
+        
+        # Restore previous state
+        prev_state = self.undo_stack.pop()
+        self.pattern.grid = copy.deepcopy(prev_state['grid'])
+        self.pattern.vel = copy.deepcopy(prev_state['vel'])
+        self.humanized_events = None
+        self.rebuild_grid()
+        self.update_preview()
+
+    def redo(self):
+        """Redo last undone action."""
+        if not self.redo_stack:
+            return
+        import copy
+        # Save current state to undo stack
+        current_state = {
+            'grid': copy.deepcopy(self.pattern.grid),
+            'vel': copy.deepcopy(self.pattern.vel),
+        }
+        self.undo_stack.append(current_state)
+        
+        # Restore next state
+        next_state = self.redo_stack.pop()
+        self.pattern.grid = copy.deepcopy(next_state['grid'])
+        self.pattern.vel = copy.deepcopy(next_state['vel'])
+        self.humanized_events = None
+        self.rebuild_grid()
+        self.update_preview()
+
+    def toggle_play(self):
+        """Toggle play/stop preview."""
+        if self.audio_player.is_playing():
+            self.stop_preview()
+        else:
+            self.play_preview()
+
+    def navigate_step(self, direction):
+        """Navigate to previous/next step with keyboard."""
+        total = self.pattern.spb * self.pattern.bars
+        inst_list = list(NOTES.keys())
+        
+        # Find current position
+        try:
+            inst_idx = inst_list.index(self.selected_inst)
+        except ValueError:
+            inst_idx = 0
+        
+        # Move step
+        new_idx = self.selected_idx + direction
+        if new_idx < 0:
+            # Go to previous instrument
+            if inst_idx > 0:
+                inst_idx -= 1
+                self.selected_inst = inst_list[inst_idx]
+                self.selected_idx = self.pattern.spb * self.pattern.bars - 1
+            else:
+                self.selected_idx = 0
+        elif new_idx >= total:
+            # Go to next instrument
+            if inst_idx < len(inst_list) - 1:
+                inst_idx += 1
+                self.selected_inst = inst_list[inst_idx]
+                self.selected_idx = 0
+            else:
+                self.selected_idx = total - 1
+        else:
+            self.selected_idx = new_idx
+        
+        # Highlight the selected cell (visual feedback)
+        self.highlight_selected_cell()
+
+    def highlight_selected_cell(self):
+        """Highlight the currently selected cell."""
+        # Reset all buttons to normal
+        for (inst, idx), btn in self.buttons.items():
+            val = self.pattern.grid[inst][idx]
+            vel = self.pattern.vel[inst][idx]
+            if val is None:
+                btn.config(relief=tk.FLAT)
+            else:
+                btn.config(relief=tk.RAISED)
+        
+        # Highlight selected cell
+        if (self.selected_inst, self.selected_idx) in self.buttons:
+            btn = self.buttons[(self.selected_inst, self.selected_idx)]
+            btn.config(relief=tk.SUNKEN)
+            # Scroll to make it visible if needed
+            btn.focus_set()
+
     def rebuild_grid(self):
         for w in self.grid_frame.winfo_children():
             w.destroy()
@@ -345,21 +499,30 @@ class DrumBeatApp:
                 vel = self.pattern.vel[inst][idx]
                 txt = NOTE_LABELS[val] if val else "."
                 bg = NOTE_COLORS.get(val, "#ffffff")
-                if val and vel is not None and vel < GHOST_THRESHOLD:
-                    fg = "#9e9e9e"
+                if val is None:
+                    fg = "#888888"
+                elif vel is not None:
+                    if vel < GHOST_THRESHOLD:
+                        fg = "#9e9e9e"  # ghost - light gray
+                    elif vel > 110:
+                        fg = "#1a1a1a"  # accent - very dark
+                    else:
+                        fg = "#000000"  # normal - black
                 else:
-                    fg = "#000000" if val else "#888888"
+                    fg = "#000000"
                 b = tk.Button(
                     row, text=txt, width=3, bg=bg, fg=fg,
                     relief=tk.RAISED if val else tk.FLAT,
                     command=lambda i=inst, ix=idx: self.toggle_cell(i, ix),
                 )
+                b.bind("<Button-3>", lambda e, i=inst, ix=idx: self.show_velocity_slider(i, ix))
                 b.pack(side=tk.LEFT, padx=0.5)
                 self.buttons[(inst, idx)] = b
             if self.pattern.bars > 1:
                 ttk.Label(row, text="|", width=2).pack(side=tk.LEFT, padx=4)
 
     def toggle_cell(self, inst, idx):
+        self.save_state()
         new_val = self.pattern.next_cell(inst, idx)
         self.pattern.set_cell(inst, idx, new_val)
         if new_val is None:
@@ -374,8 +537,78 @@ class DrumBeatApp:
         if val is None:
             b.config(text=".", bg="#ffffff", fg="#888888", relief=tk.FLAT)
         else:
-            fg = "#9e9e9e" if (vel is not None and vel < GHOST_THRESHOLD) else "#000000"
+            # Color coding based on velocity: ghost=light gray, accent=dark, normal=black
+            if vel is not None:
+                if vel < GHOST_THRESHOLD:
+                    fg = "#9e9e9e"  # ghost - light gray
+                elif vel > 110:
+                    fg = "#1a1a1a"  # accent - very dark
+                else:
+                    fg = "#000000"  # normal - black
+            else:
+                fg = "#000000"
             b.config(text=NOTE_LABELS[val], bg=NOTE_COLORS[val], fg=fg, relief=tk.RAISED)
+
+    def show_velocity_slider(self, inst, idx):
+        """Show a velocity slider dialog for the given cell."""
+        if self.pattern.grid[inst][idx] is None:
+            return  # No note to edit velocity for
+        
+        current_vel = self.pattern.vel[inst][idx] or VELOCITY.get(inst, 100)
+        
+        # Create a small dialog window
+        dialog = tk.Toplevel(self.root)
+        dialog.title(f"Velocity - {NOTE_LABELS_UI[inst]} step {idx+1}")
+        dialog.geometry("300x120")
+        dialog.resizable(False, False)
+        dialog.transient(self.root)
+        dialog.grab_set()
+        
+        # Center the dialog
+        dialog.update_idletasks()
+        x = self.root.winfo_x() + (self.root.winfo_width() // 2) - 150
+        y = self.root.winfo_y() + (self.root.winfo_height() // 2) - 60
+        dialog.geometry(f"+{x}+{y}")
+        
+        ttk.Label(dialog, text=f"{NOTE_LABELS_UI[inst]} - Step {idx + 1}").pack(pady=10)
+        
+        vel_var = tk.IntVar(value=current_vel)
+        
+        def on_slider_change(val):
+            vel_var.set(int(float(val)))
+            vel_label.config(text=f"Velocity: {vel_var.get()}")
+        
+        slider = ttk.Scale(dialog, from_=1, to=127, orient=tk.HORIZONTAL, 
+                          variable=vel_var, command=on_slider_change, length=250)
+        slider.pack(pady=5, padx=20)
+        
+        vel_label = ttk.Label(dialog, text=f"Velocity: {current_vel}")
+        vel_label.pack()
+        
+        btn_frame = ttk.Frame(dialog)
+        btn_frame.pack(pady=10)
+        
+        def apply_velocity():
+            self.save_state()
+            self.pattern.vel[inst][idx] = vel_var.get()
+            self.refresh_cell(inst, idx)
+            self.update_preview()
+            # Invalidate cached humanized events
+            self.humanized_events = None
+            dialog.destroy()
+        
+        def set_ghost():
+            vel_var.set(GHOST_THRESHOLD - 5)
+            on_slider_change(GHOST_THRESHOLD - 5)
+        
+        def set_accent():
+            vel_var.set(120)
+            on_slider_change(120)
+        
+        ttk.Button(btn_frame, text="Ghost", command=set_ghost, width=8).pack(side=tk.LEFT, padx=5)
+        ttk.Button(btn_frame, text="Accent", command=set_accent, width=8).pack(side=tk.LEFT, padx=5)
+        ttk.Button(btn_frame, text="Applica", command=apply_velocity, width=8).pack(side=tk.LEFT, padx=5)
+        ttk.Button(btn_frame, text="Annulla", command=dialog.destroy, width=8).pack(side=tk.LEFT, padx=5)
 
     def update_preview(self):
         num, den = TIME_SIGNATURES[self.ts_var.get()]
@@ -416,7 +649,10 @@ class DrumBeatApp:
     def play_preview(self):
         bpm = self.bpm_var.get()
         try:
-            path = render_preview_audio(self.pattern, bpm)
+            if self.preview_humanized.get() and self.humanized_events is not None:
+                path = render_preview_audio_humanized(self.pattern, bpm, self.humanized_events)
+            else:
+                path = render_preview_audio(self.pattern, bpm)
             self.audio_player.play(path)
         except Exception as exc:
             messagebox.showerror("Errore anteprima", f"Impossibile riprodurre l'anteprima:\n{exc}")
@@ -426,11 +662,28 @@ class DrumBeatApp:
 
     def save_midi(self):
         bpm = self.bpm_var.get()
-        by_inst = self.pattern.events_by_instrument()
-        instrument_events = []
-        for inst in NOTES:
-            events = by_inst[inst]
-            instrument_events.append((NOTE_LABELS_UI[inst], events))
+        
+        if self.export_humanized.get() and self.humanized_events is not None:
+            # Use humanized events for export
+            instrument_events = []
+            for inst in NOTES:
+                events = self.humanized_events.get(inst, [])
+                # Convert (tick, velocity) to (tick, midi_message)
+                midi_events = []
+                for tick, vel in events:
+                    midi_events.append((tick, note_on_msg(DRUM_CHANNEL, NOTES[inst], vel)))
+                    # Note off at next subdivision (simplified)
+                    midi_events.append((tick + NOTE_VALUES[self.pattern.subdivision], note_off_msg(DRUM_CHANNEL, NOTES[inst], 0)))
+                midi_events.sort(key=lambda e: e[0])
+                instrument_events.append((NOTE_LABELS_UI[inst], midi_events))
+        else:
+            # Use regular pattern events
+            by_inst = self.pattern.events_by_instrument()
+            instrument_events = []
+            for inst in NOTES:
+                events = by_inst[inst]
+                instrument_events.append((NOTE_LABELS_UI[inst], events))
+        
         default_path = self._default_filename()
         path = filedialog.asksaveasfilename(
             defaultextension=".mid",

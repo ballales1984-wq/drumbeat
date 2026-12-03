@@ -87,6 +87,16 @@ KITS = {
         "tom_mid":  ["ht00-lofi.wav"],
         "tom_low":  ["lt00-lofi.wav"],
     },
+    "tr808": {
+        "kick":     ["kick-01.wav", "kick-02.wav", "kick-03.wav"],
+        "snare":    ["snare-01.wav", "snare-02.wav", "snare-03.wav"],
+        "hihat":    ["hihat-closed.wav", "hihat-open.wav"],
+        "ride":     ["ride.wav"],
+        "crash":    ["crash-01.wav"],
+        "tom_high": ["tom-high.wav"],
+        "tom_mid":  ["tom-mid.wav"],
+        "tom_low":  ["tom-low.wav"],
+    },
 }
 
 _current_kit = "acoustic"
@@ -192,6 +202,63 @@ def render_preview_audio(pattern, bpm):
 
     import tempfile
     fd, path = tempfile.mkstemp(suffix=".wav", prefix="drumbeat_preview_")
+    os.close(fd)
+
+    with wave.open(path, 'wb') as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(SAMPLE_RATE)
+        wf.setnframes(len(buffer))
+        wf.setcomptype("NONE", "not compressed")
+        for s in buffer:
+            wf.writeframes(struct.pack('<h', int(s * 32767)))
+
+    return path
+
+
+def render_preview_audio_humanized(pattern, bpm, humanized_events):
+    """Render preview audio using humanized events (with velocity and timing variations).
+    
+    Args:
+        pattern: Pattern object
+        bpm: Tempo in BPM
+        humanized_events: Dict mapping instrument -> list of (tick, velocity)
+    
+    Returns:
+        Path to temporary WAV file
+    """
+    sub_tick = NOTE_VALUES[pattern.subdivision]
+    tick_sec = 60.0 / (bpm * PPQN)
+    total_ticks = pattern.spb * pattern.bars * sub_tick
+    duration_sec = total_ticks * tick_sec + 1.0
+
+    n_samples = int(SAMPLE_RATE * duration_sec)
+    buffer = [0.0] * n_samples
+
+    for inst in NOTES:
+        events = humanized_events.get(inst, [])
+        if not events:
+            continue
+        snd = _get_sound(inst)
+        if not snd:
+            continue
+        for tick, vel in events:
+            start_sample = int(tick * tick_sec * SAMPLE_RATE)
+            # Scale velocity from 1-127 to 0.0-1.0
+            vel_scale = vel / 127.0
+            for j, v in enumerate(snd):
+                idx = start_sample + j
+                if idx < n_samples:
+                    buffer[idx] += v * vel_scale
+
+    for i in range(len(buffer)):
+        if buffer[i] > 1.0:
+            buffer[i] = 1.0
+        if buffer[i] < -1.0:
+            buffer[i] = -1.0
+
+    import tempfile
+    fd, path = tempfile.mkstemp(suffix=".wav", prefix="drumbeat_preview_humanized_")
     os.close(fd)
 
     with wave.open(path, 'wb') as wf:

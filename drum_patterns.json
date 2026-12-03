@@ -110567,5 +110567,317 @@
         null
       ]
     }
+  },
+  "Drum and Bass 4/4": {
+    "time_signature": [4, 4],
+    "subdivision": "semicroma",
+    "bars": 2,
+    "bpm": 174,
+    "grid": {
+      "kick": ["semicroma", null, null, null, "semicroma", "semicroma", null, null, null, null, null, null, "semicroma", null, null, null, "semicroma", null, null, null, "semicroma", "semicroma", null, null, null, null, null, null, "semicroma", null, null, null],
+      "snare": [null, null, null, null, null, null, null, null, "semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "semiminima", null, null, null, null, null, null, null],
+      "hihat": ["semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma"],
+      "ride": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "crash": ["semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_low": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+    },
+    "velocities": {
+      "kick": [100, null, null, null, 95, 90, null, null, null, null, null, null, 100, null, null, null, 95, null, null, null, 95, 90, null, null, null, null, null, null, 100, null, null, null],
+      "snare": [null, null, null, null, null, null, null, null, 110, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 110, null, null, null, null, null, null, null],
+      "hihat": [85, 75, 80, 70, 85, 75, 80, 70, 85, 75, 80, 70, 85, 75, 80, 70, 85, 75, 80, 70, 85, 75, 80, 70, 85, 75, 80, 70, 85, 75, 80, 70],
+      "ride": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "crash": [100, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_low": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+    }
+  },
+  "UK Garage 4/4": {
+    "time_signature": [4, 4],
+    "subdivision": "semicroma",
+    "bars": 2,
+    "bpm": 130,
+    "grid": {
+      "kick": ["semiminima", null, null, null, "semicroma", null, null, null, "semiminima", null, null, null, "semicroma", null, "semicroma", null, "semiminima", null, null, null, "semicroma", null, null, null, "semiminima", null, null, null, "semicroma", null, "semicroma", null],
+      "snare": [null, null, null, null, null, null, null, null, "semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "semiminima", null, null, null, null, null, null, null],
+      "hihat": ["semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma"],
+      "ride": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "crash": ["semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "semicroma", null, null, null, "semicroma", null, null, null, null, null, null, null, null, null, null, null],
+      "tom_low": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+    },
+    "velocities": {
+      "kick": [100, null, null, null, 95, null, null, null, 100, null, null, null, 95, null, 90, null, 100, null, null, null, 95, null, null, null, 100, null, null, null, 95, null, 90, null],
+      "snare": [null, null, null, null, null, null, null, null, 105, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 105, null, null, null, null, null, null, null],
+      "hihat": [75, 65, 70, 60, 75, 65, 70, 60, 75, 65, 70, 60, 75, 65, 70, 60, 75, 65, 70, 60, 75, 65, 70, 60, 75, 65, 70, 60, 75, 65, 70, 60],
+      "ride": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "crash": [95, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 85, null, null, null, 85, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_low": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+    }
+  },
+  "Trap 4/4": {
+    "time_signature": [4, 4],
+    "subdivision": "biscroma",
+    "bars": 2,
+    "bpm": 140,
+    "grid": {
+      "kick": ["biscroma", null, null, null, null, null, null, null, "biscroma", "biscroma", null, null, null, null, null, null, "biscroma", null, null, null, null, null, null, null, "biscroma", "biscroma", null, null, null, null, null, null],
+      "snare": [null, null, null, null, null, null, null, null, null, null, null, null, "semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "semiminima", null, null, null],
+      "hihat": ["biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma"],
+      "ride": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "crash": ["semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "biscroma", "biscroma", "biscroma", "biscroma", null, null, null, null, null, null, null, null],
+      "tom_low": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+    },
+    "velocities": {
+      "kick": [110, null, null, null, null, null, null, null, 105, 100, null, null, null, null, null, null, 110, null, null, null, null, null, null, null, 105, 100, null, null, null, null, null, null],
+      "snare": [null, null, null, null, null, null, null, null, null, null, null, null, 105, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 105, null, null, null],
+      "hihat": [70, 55, 60, 50, 65, 55, 60, 50, 70, 55, 60, 50, 65, 55, 60, 50, 70, 55, 60, 50, 65, 55, 60, 50, 70, 55, 60, 50, 65, 55, 60, 50],
+      "ride": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "crash": [100, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 90, 85, 80, 75, null, null, null, null, null, null, null, null],
+      "tom_low": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+    }
+  },
+  "House 4/4": {
+    "time_signature": [4, 4],
+    "subdivision": "semicroma",
+    "bars": 4,
+    "bpm": 125,
+    "grid": {
+      "kick": ["semiminima", null, null, null, "semiminima", null, null, null, "semiminima", null, null, null, "semiminima", null, null, null, "semiminima", null, null, null, "semiminima", null, null, null, "semiminima", null, null, null, "semiminima", null, null, null, "semiminima", null, null, null, "semiminima", null, null, null, "semiminima", null, null, null, "semiminima", null, null, null, "semiminima", null, null, null],
+      "snare": [null, null, null, null, null, null, null, null, "semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "semiminima", null, null, null, null, null, null, null, null, null, null, null],
+      "hihat": [null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma"],
+      "ride": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "crash": ["semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_low": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+    },
+    "velocities": {
+      "kick": [110, null, null, null, 110, null, null, null, 110, null, null, null, 110, null, null, null, 110, null, null, null, 110, null, null, null, 110, null, null, null, 110, null, null, null, 110, null, null, null, 110, null, null, null, 110, null, null, null, 110, null, null, null, 110, null, null, null],
+      "snare": [null, null, null, null, null, null, null, null, 100, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 100, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 100, null, null, null, null, null, null, null, null, null, null, null],
+      "hihat": [null, 65, null, 60, null, 65, null, 60, null, 65, null, 60, null, 65, null, 60, null, 65, null, 60, null, 65, null, 60, null, 65, null, 60, null, 65, null, 60, null, 65, null, 60, null, 65, null, 60, null, 65, null, 60, null, 65, null, 60, null, 65, null, 60, null, 65, null, 60],
+      "ride": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "crash": [95, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_low": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+    }
+  },
+  "Techno 4/4": {
+    "time_signature": [4, 4],
+    "subdivision": "semicroma",
+    "bars": 4,
+    "bpm": 132,
+    "grid": {
+      "kick": ["semiminima", null, null, null, "semiminima", null, null, null, "semiminima", null, null, null, "semiminima", null, null, null, "semiminima", null, null, null, "semiminima", null, null, null, "semiminima", null, null, null, "semiminima", null, null, null, "semiminima", null, null, null, "semiminima", null, null, null, "semiminima", null, null, null, "semiminima", null, null, null, "semiminima", null, null, null],
+      "snare": [null, null, null, null, null, null, null, null, "semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "semiminima", null, null, null, null, null, null, null, null, null, null, null],
+      "hihat": ["semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma"],
+      "ride": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "crash": ["semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "semicroma", "semicroma", "semicroma", "semicroma", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_low": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+    },
+    "velocities": {
+      "kick": [115, null, null, null, 115, null, null, null, 115, null, null, null, 115, null, null, null, 115, null, null, null, 115, null, null, null, 115, null, null, null, 115, null, null, null, 115, null, null, null, 115, null, null, null, 115, null, null, null, 115, null, null, null, 115, null, null, null],
+      "snare": [null, null, null, null, null, null, null, null, 105, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 105, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 105, null, null, null, null, null, null, null, null, null, null, null],
+      "hihat": [75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70],
+      "ride": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "crash": [100, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 85, 80, 75, 70, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_low": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+    }
+  },
+  "Pop Rock 4/4": {
+    "time_signature": [4, 4],
+    "subdivision": "semicroma",
+    "bars": 2,
+    "bpm": 110,
+    "grid": {
+      "kick": ["semiminima", null, null, null, "semicroma", null, null, null, "semiminima", null, null, null, "semicroma", "semicroma", null, null, "semiminima", null, null, null, "semicroma", null, null, null, "semiminima", null, null, null, "semicroma", "semicroma", null, null],
+      "snare": [null, null, null, null, null, null, null, null, "semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "semiminima", null, null, null, null, null, null, null],
+      "hihat": ["semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma"],
+      "ride": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "crash": ["semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "semicroma", "semicroma", "semicroma", "semicroma"],
+      "tom_low": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+    },
+    "velocities": {
+      "kick": [105, null, null, null, 95, null, null, null, 105, null, null, null, 95, 90, null, null, 105, null, null, null, 95, null, null, null, 105, null, null, null, 95, 90, null, null],
+      "snare": [null, null, null, null, null, null, null, null, 100, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 100, null, null, null, null, null, null, null],
+      "hihat": [75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70, 75, 70],
+      "ride": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "crash": [100, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 100, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 90, 85, 80, 75],
+      "tom_low": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+    }
+  },
+  "R&B Slow Jam 4/4": {
+    "time_signature": [4, 4],
+    "subdivision": "semicroma",
+    "bars": 2,
+    "bpm": 72,
+    "grid": {
+      "kick": ["semiminima", null, null, null, null, null, null, null, "semicroma", null, null, null, "semiminima", "semicroma", null, null, "semiminima", null, null, null, null, null, null, null, "semicroma", null, null, null, "semiminima", "semicroma", null, null],
+      "snare": [null, null, null, null, null, null, null, null, "semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "semiminima", null, null, null, null, null, null, null],
+      "hihat": ["semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null],
+      "ride": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "crash": ["semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_low": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+    },
+    "velocities": {
+      "kick": [95, null, null, null, null, null, null, null, 90, null, null, null, 95, 85, null, null, 95, null, null, null, null, null, null, null, 90, null, null, null, 95, 85, null, null],
+      "snare": [null, null, null, null, null, null, null, null, 95, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 95, null, null, null, null, null, null, null],
+      "hihat": [60, null, 55, null, 60, null, 55, null, 60, null, 55, null, 60, null, 55, null, 60, null, 55, null, 60, null, 55, null, 60, null, 55, null, 60, null, 55, null],
+      "ride": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "crash": [90, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_low": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+    }
+  },
+  "Drill 4/4": {
+    "time_signature": [4, 4],
+    "subdivision": "biscroma",
+    "bars": 2,
+    "bpm": 142,
+    "grid": {
+      "kick": ["biscroma", null, null, null, "biscroma", "biscroma", null, null, null, null, null, null, "biscroma", null, null, null, "biscroma", null, null, null, "biscroma", "biscroma", null, null, null, null, null, null, "biscroma", null, null, null],
+      "snare": [null, null, null, null, null, null, null, null, null, null, null, null, "semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "semiminima", null, null, null],
+      "hihat": ["biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma", "biscroma"],
+      "ride": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "crash": ["semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "biscroma", "biscroma", "biscroma", "biscroma", null, null, null, null, "biscroma", "biscroma", "biscroma", "biscroma"],
+      "tom_low": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+    },
+    "velocities": {
+      "kick": [110, null, null, null, 105, 100, null, null, null, null, null, null, 110, null, null, null, 105, null, null, null, 105, 100, null, null, null, null, null, null, 110, null, null, null],
+      "snare": [null, null, null, null, null, null, null, null, null, null, null, null, 108, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 108, null, null, null],
+      "hihat": [70, 55, 60, 50, 65, 55, 60, 50, 70, 55, 60, 50, 65, 55, 60, 50, 70, 55, 60, 50, 65, 55, 60, 50, 70, 55, 60, 50, 65, 55, 60, 50],
+      "ride": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "crash": [100, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 90, 85, 80, 75, null, null, null, null, 90, 85, 80, 75],
+      "tom_low": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+    }
+  },
+  "Lo-fi Hip Hop 4/4": {
+    "time_signature": [4, 4],
+    "subdivision": "semicroma",
+    "bars": 4,
+    "bpm": 85,
+    "grid": {
+      "kick": ["semiminima", null, null, null, "semicroma", null, null, null, "semiminima", null, null, null, "semicroma", "semicroma", null, null, "semiminima", null, null, null, "semicroma", null, null, null, "semiminima", null, null, null, "semicroma", "semicroma", null, null, "semiminima", null, null, null, "semicroma", null, null, null, "semiminima", null, null, null, "semicroma", "semicroma", null, null],
+      "snare": [null, null, null, null, null, null, null, null, "semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "semiminima", null, null, null, null, null, null, null],
+      "hihat": ["semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma"],
+      "ride": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "crash": ["semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_low": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+    },
+    "velocities": {
+      "kick": [95, null, null, null, 85, null, null, null, 95, null, null, null, 85, 80, null, null, 95, null, null, null, 85, null, null, null, 95, null, null, null, 85, 80, null, null, 95, null, null, null, 85, null, null, null, 95, null, null, null, 85, 80, null, null],
+      "snare": [null, null, null, null, null, null, null, null, 90, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 90, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 90, null, null, null, null, null, null, null],
+      "hihat": [55, 50, 55, 50, 55, 50, 55, 50, 55, 50, 55, 50, 55, 50, 55, 50, 55, 50, 55, 50, 55, 50, 55, 50, 55, 50, 55, 50, 55, 50, 55, 50, 55, 50, 55, 50, 55, 50, 55, 50, 55, 50, 55, 50, 55, 50, 55, 50, 55, 50, 55, 50, 55, 50, 55, 50],
+      "ride": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "crash": [85, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_low": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+    }
+  },
+  "Afrobeat 4/4": {
+    "time_signature": [4, 4],
+    "subdivision": "semicroma",
+    "bars": 2,
+    "bpm": 115,
+    "grid": {
+      "kick": ["semiminima", null, null, null, "semicroma", "semicroma", null, null, "semiminima", null, null, null, "semicroma", "semicroma", null, null, "semiminima", null, null, null, "semicroma", "semicroma", null, null, "semiminima", null, null, null, "semicroma", "semicroma", null, null],
+      "snare": [null, null, null, null, null, null, null, null, "semiminima", null, null, null, "semicroma", null, "semicroma", null, null, null, null, null, "semiminima", null, null, null, "semicroma", null, null, null, "semiminima", null, null, null],
+      "hihat": ["semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma"],
+      "ride": [null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma", null, "semicroma"],
+      "crash": ["semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, null, null, null, null, null, null, "semicroma", null, null, null, "semicroma", null, "semicroma", null, null, null, null, null, "semicroma", null, null, null, "semicroma", null, null, null, "semicroma", null, "semicroma", null],
+      "tom_low": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+    },
+    "velocities": {
+      "kick": [100, null, null, null, 95, 90, null, null, 100, null, null, null, 95, 90, null, null, 100, null, null, null, 95, 90, null, null, 100, null, null, null, 95, 90, null, null],
+      "snare": [null, null, null, null, null, null, null, null, 100, null, null, null, 85, null, 85, null, null, null, null, null, 100, null, null, null, 85, null, null, null, 100, null, null, null],
+      "hihat": [70, 65, 70, 65, 70, 65, 70, 65, 70, 65, 70, 65, 70, 65, 70, 65, 70, 65, 70, 65, 70, 65, 70, 65, 70, 65, 70, 65, 70, 65, 70, 65],
+      "ride": [null, 75, null, 70, null, 75, null, 70, null, 75, null, 70, null, 75, null, 70, null, 75, null, 70, null, 75, null, 70, null, 75, null, 70, null, 75, null, 70],
+      "crash": [95, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, null, null, null, null, null, null, 85, null, null, null, 80, null, 80, null, null, null, null, null, 85, null, null, null, 80, null, null, null, 85, null, 80, null],
+      "tom_low": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+    }
+  },
+  "Funk 16th Groove 4/4": {
+    "time_signature": [4, 4],
+    "subdivision": "semicroma",
+    "bars": 2,
+    "bpm": 98,
+    "grid": {
+      "kick": ["semiminima", null, null, null, "semicroma", null, "semicroma", null, "semiminima", null, null, null, "semicroma", null, "semicroma", null, "semiminima", null, null, null, "semicroma", null, "semicroma", null, "semiminima", null, null, null, "semicroma", null, "semicroma", null],
+      "snare": [null, null, null, null, null, null, null, null, "semiminima", null, null, null, "semicroma", null, "semicroma", null, null, null, null, null, "semiminima", null, null, null, "semicroma", null, "semicroma", null, null, null, null, null],
+      "hihat": ["semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma"],
+      "ride": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "crash": ["semiminima", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "semicroma", "semicroma", "semicroma", "semicroma"],
+      "tom_low": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+    },
+    "velocities": {
+      "kick": [100, null, null, null, 90, null, 85, null, 100, null, null, null, 90, null, 85, null, 100, null, null, null, 90, null, 85, null, 100, null, null, null, 90, null, 85, null],
+      "snare": [null, null, null, null, null, null, null, null, 100, null, null, null, 85, null, 80, null, null, null, null, null, 100, null, null, null, 85, null, 80, null, null, null, null, null],
+      "hihat": [75, 65, 70, 60, 75, 65, 70, 60, 75, 65, 70, 60, 75, 65, 70, 60, 75, 65, 70, 60, 75, 65, 70, 60, 75, 65, 70, 60, 75, 65, 70, 60],
+      "ride": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "crash": [95, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 85, 80, 75, 70],
+      "tom_low": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+    }
+  },
+  "Salsa 2-3 Clave 4/4": {
+    "time_signature": [4, 4],
+    "subdivision": "semicroma",
+    "bars": 2,
+    "bpm": 180,
+    "grid": {
+      "kick": ["semiminima", null, null, null, null, null, null, null, "semiminima", null, "semicroma", null, null, null, null, null, "semiminima", null, null, null, null, null, null, null, "semiminima", null, "semicroma", null, null, null, null, null],
+      "snare": [null, null, null, null, "semiminima", null, null, null, null, null, null, null, "semiminima", null, null, null, null, null, null, null, "semiminima", null, null, null, null, null, null, null, "semiminima", null, null, null],
+      "hihat": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "ride": ["semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma", "semicroma"],
+      "crash": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, "semicroma", null, null, null, "semicroma", null, null, null, "semicroma", null, null, null, "semicroma", null, null, null, "semicroma", null, null, null, "semicroma", null, null, null, "semicroma", null, null, null, "semicroma", null],
+      "tom_low": [null, null, null, null, null, null, null, null, "semicroma", null, null, null, "semicroma", null, null, null, null, null, null, null, "semicroma", null, null, null, "semicroma", null, null, null, "semicroma", null, null, null]
+    },
+    "velocities": {
+      "kick": [100, null, null, null, null, null, null, null, 100, null, 95, null, null, null, null, null, 100, null, null, null, null, null, null, null, 100, null, 95, null, null, null, null, null],
+      "snare": [null, null, null, null, 100, null, null, null, null, null, null, null, 100, null, null, null, null, null, null, null, 100, null, null, null, null, null, null, null, 100, null, null, null],
+      "hihat": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "ride": [80, 75, 80, 75, 80, 75, 80, 75, 80, 75, 80, 75, 80, 75, 80, 75, 80, 75, 80, 75, 80, 75, 80, 75, 80, 75, 80, 75, 80, 75, 80, 75, 80],
+      "crash": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_high": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      "tom_mid": [null, null, 85, null, null, null, 80, null, null, null, 85, null, null, null, 80, null, null, null, 85, null, null, null, 80, null, null, null, 85, null, null, null, 80, null],
+      "tom_low": [null, null, null, null, null, null, null, null, 90, null, null, null, 85, null, null, null, null, null, null, null, 90, null, null, null, 85, null, null, null, 90, null, null, null]
+    }
   }
 }
