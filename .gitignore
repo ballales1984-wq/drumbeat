@@ -9,3 +9,4 @@ export/
 *.log
 .DS_Store
 Thumbs.db
+.kilo/
