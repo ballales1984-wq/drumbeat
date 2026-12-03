@@ -38,9 +38,16 @@ Oppure fai doppio click su `avvia_drumbeat.bat` (Windows).
 pip install mido
 ```
 
-## Sample Audio
+## Sample Audio e Kit
 
-I sample WAV nella cartella `samples/` sono derivati dal repository [Boochi44/free-drum-samples](https://github.com/Boochi44/free-drum-samples), rilasciati sotto licenza CC0 1.0 (public domain). Puoi usarli, modificarli e ridistribuirli liberamente, anche per usi commerciali, senza attribuzione.
+I campioni WAV nella cartella `samples/` sono organizzati in 4 kit selezionabili dal menu **Kit**:
+
+- **hard-trap** — 808 distorti, kick pesanti, snare croccanti (stile trap/drill)
+- **bounce** — 808 round, kick stretti, clap snappy (stile West Coast)
+- **soulful-vintage** — texture vinyl, kick/snare lo-fi (stile boom-bap/vintage)
+- **acoustic** — kit acustico pulito (kick, snare, hihat, crash, ride)
+
+I sample sono derivati dal repository [Boochi44/free-drum-samples](https://github.com/Boochi44/free-drum-samples), rilasciati sotto licenza CC0 1.0 (public domain). Puoi usarli, modificarli e ridistribuirli liberamente, anche per usi commerciali, senza attribuzione.
 
 ## Licenza
 
