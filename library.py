@@ -14,12 +14,11 @@ A "pattern" is the dict format used by drum_patterns.json:
 import json
 import os
 
+from constants import INSTRUMENTS as _INSTRUMENTS, GM_MAP as _GM_MAP
 from midi_reader import read_midi
 from midi_writer import NOTE_VALUES
 
 LIBRARY_PATH = os.path.join(os.path.dirname(__file__), "drum_patterns.json")
-
-from constants import INSTRUMENTS as _INSTRUMENTS, GM_MAP as _GM_MAP
 
 INSTRUMENTS = _INSTRUMENTS
 GM_MAP = _GM_MAP
@@ -129,6 +128,7 @@ def import_directory(directory, library=None):
 
 if __name__ == "__main__":
     import sys
+
     if len(sys.argv) > 1 and os.path.isdir(sys.argv[1]):
         keys, lib = import_directory(sys.argv[1])
         save_library(lib)

@@ -3,6 +3,7 @@
 Only what DrumBeat needs: tempo, time signature and drum-channel note onsets.
 Supports format 0 and 1, running status and all channel voice messages.
 """
+
 import struct
 
 DRUM_CHANNEL = 9
@@ -41,7 +42,7 @@ def _parse_track(data):
             mtype = data[pos]
             pos += 1
             length, pos = _read_vlq(data, pos)
-            payload = data[pos:pos + length]
+            payload = data[pos : pos + length]
             pos += length
             yield tick, status, mtype, payload
             running = None
@@ -52,7 +53,7 @@ def _parse_track(data):
         else:
             hi = status & 0xF0
             nbytes = 1 if hi in (0xC0, 0xD0) else 2
-            payload = data[pos:pos + nbytes]
+            payload = data[pos : pos + nbytes]
             pos += nbytes
             yield tick, status, hi, payload
 
@@ -72,11 +73,11 @@ def read_midi(path):
     notes = []
 
     for _ in range(ntrks):
-        if blob[pos:pos + 4] != b"MTrk":
+        if blob[pos : pos + 4] != b"MTrk":
             pos += 1
             continue
-        tlen = struct.unpack(">I", blob[pos + 4:pos + 8])[0]
-        track = blob[pos + 8:pos + 8 + tlen]
+        tlen = struct.unpack(">I", blob[pos + 4 : pos + 8])[0]
+        track = blob[pos + 8 : pos + 8 + tlen]
         pos += 8 + tlen
         for tick, status, hi, payload in _parse_track(track):
             if status == 0xFF:
@@ -101,9 +102,12 @@ def read_midi(path):
 
 if __name__ == "__main__":
     import sys
+
     info = read_midi(sys.argv[1])
-    print(f"fmt={info['format']} div={info['division']} bpm={info['bpm']} "
-          f"ts={info['time_signature'][0]}/{info['time_signature'][1]} "
-          f"notes={len(info['notes'])}")
+    print(
+        f"fmt={info['format']} div={info['division']} bpm={info['bpm']} "
+        f"ts={info['time_signature'][0]}/{info['time_signature'][1]} "
+        f"notes={len(info['notes'])}"
+    )
     for tick, note, vel in info["notes"][:16]:
         print(f"  tick={tick:5d} note={note} vel={vel}")

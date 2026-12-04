@@ -1,11 +1,12 @@
 """Smoke tests for DrumBeat core modules."""
+
 import os
 import tempfile
 
 from drumbeat_app import Pattern, NOTES, NOTE_LABELS_UI
-from midi_writer import save_midi, PPQN, NOTE_VALUES
+from midi_writer import save_midi, PPQN
 from midi_reader import read_midi
-from library import midi_to_pattern, import_midi_file
+from library import midi_to_pattern
 from constants import GM_MAP
 
 

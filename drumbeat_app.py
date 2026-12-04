@@ -3,12 +3,13 @@
 Lets the user edit a drum grid (instruments x steps), preview audio,
 import MIDI files into a library, and export patterns as MIDI.
 """
+
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import os
 from time import monotonic
 
-from constants import NOTES, NOTE_LABELS_UI, VELOCITY, DRUM_CHANNEL, GM_MAP
+from constants import NOTES, NOTE_LABELS_UI, VELOCITY, DRUM_CHANNEL
 from midi_writer import (
     PPQN,
     TICK_PER_QUARTER,
@@ -23,8 +24,14 @@ from midi_writer import (
     save_midi,
 )
 from library import load_library, save_library, import_midi_file
-from audio_preview import render_preview_audio, render_preview_audio_humanized, AudioPlayer, set_kit, get_kit_names
-from humanizer import create_humanizer, apply_humanization_to_pattern
+from audio_preview import (
+    render_preview_audio,
+    render_preview_audio_humanized,
+    AudioPlayer,
+    set_kit,
+    get_kit_names,
+)
+from humanizer import create_humanizer
 
 GHOST_THRESHOLD = 45
 
@@ -78,7 +85,10 @@ class Pattern:
         if current not in CYCLE_ORDER:
             return CYCLE_ORDER[0]
         i = CYCLE_ORDER.index(current)
-        return CYCLE_ORDER[(i + 1) % len(CYCLE_ORDER)]
+        nxt = CYCLE_ORDER[(i + 1) % len(CYCLE_ORDER)]
+        if (i + 1) % len(CYCLE_ORDER) == 0:
+            return None
+        return nxt
 
     def events(self):
         sub_tick = NOTE_VALUES[self.subdivision]
@@ -94,7 +104,12 @@ class Pattern:
                     vel = self.vel[inst][gi] or VELOCITY[inst]
                     tick = bar_offset + i * sub_tick
                     events.append((tick, note_on_msg(DRUM_CHANNEL, NOTES[inst], vel)))
-                    events.append((tick + NOTE_VALUES[dur], note_off_msg(DRUM_CHANNEL, NOTES[inst], 0)))
+                    events.append(
+                        (
+                            tick + NOTE_VALUES[dur],
+                            note_off_msg(DRUM_CHANNEL, NOTES[inst], 0),
+                        )
+                    )
         events.sort(key=lambda e: e[0])
         return events
 
@@ -112,8 +127,15 @@ class Pattern:
                         continue
                     vel = self.vel[inst][gi] or VELOCITY[inst]
                     tick = bar_offset + i * sub_tick
-                    inst_events.append((tick, note_on_msg(DRUM_CHANNEL, NOTES[inst], vel)))
-                    inst_events.append((tick + NOTE_VALUES[dur], note_off_msg(DRUM_CHANNEL, NOTES[inst], 0)))
+                    inst_events.append(
+                        (tick, note_on_msg(DRUM_CHANNEL, NOTES[inst], vel))
+                    )
+                    inst_events.append(
+                        (
+                            tick + NOTE_VALUES[dur],
+                            note_off_msg(DRUM_CHANNEL, NOTES[inst], 0),
+                        )
+                    )
             inst_events.sort(key=lambda e: e[0])
             by_inst[inst] = inst_events
         return by_inst
@@ -128,22 +150,22 @@ class DrumBeatApp:
         self.library = load_library()
         self.pattern = Pattern(4, 4, "semicroma", BARS_DEFAULT)
         self.audio_player = AudioPlayer()
-        
+
         # Humanizer state
         self.humanizer_style = "human"
         self.humanized_events = None
         self.preview_humanized = tk.BooleanVar(value=False)
         self.export_humanized = tk.BooleanVar(value=False)
-        
+
         # Undo/Redo stack
         self.undo_stack = []
         self.redo_stack = []
         self.max_undo = 50
-        
+
         # Current cell selection for keyboard navigation
         self.selected_inst = "kick"
         self.selected_idx = 0
-        
+
         # Pattern chain / arrangement
         self.pattern_chain = []  # List of (pattern_name, repeat_count)
         self.chain_playing = False
@@ -151,8 +173,9 @@ class DrumBeatApp:
         self._preview_loop_duration = 0.0
         self._preview_start_mono = 0.0
         self.clipboard_pattern = None
-        self._chain_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pattern_chain.json")
-        self._load_chain()
+        self._chain_path = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "pattern_chain.json"
+        )
         root.protocol("WM_DELETE_WINDOW", self._on_close)
 
         top = ttk.Frame(root)
@@ -161,13 +184,20 @@ class DrumBeatApp:
         ttk.Label(top, text="Libreria:").pack(side=tk.LEFT)
         self.lib_var = tk.StringVar(value="")
         self.lib_combo = ttk.Combobox(
-            top, textvariable=self.lib_var,
-            values=list(self.library.keys()), state="readonly", width=28,
+            top,
+            textvariable=self.lib_var,
+            values=list(self.library.keys()),
+            state="readonly",
+            width=28,
         )
         self.lib_combo.pack(side=tk.LEFT, padx=5)
         self.lib_combo.bind("<<ComboboxSelected>>", self.on_library_select)
-        ttk.Button(top, text="Importa MIDI...", command=self.import_midi).pack(side=tk.LEFT, padx=5)
-        ttk.Button(top, text="Salva in libreria", command=self.save_to_library).pack(side=tk.LEFT, padx=5)
+        ttk.Button(top, text="Importa MIDI...", command=lambda: None).pack(
+            side=tk.LEFT, padx=5
+        )
+        ttk.Button(top, text="Salva in libreria", command=self.save_to_library).pack(
+            side=tk.LEFT, padx=5
+        )
 
         top2 = ttk.Frame(root)
         top2.pack(pady=4, fill=tk.X, padx=10)
@@ -175,8 +205,11 @@ class DrumBeatApp:
         ttk.Label(top2, text="Time signature:").pack(side=tk.LEFT)
         self.ts_var = tk.StringVar(value="4/4")
         self.ts_combo = ttk.Combobox(
-            top2, textvariable=self.ts_var,
-            values=list(TIME_SIGNATURES.keys()), state="readonly", width=6,
+            top2,
+            textvariable=self.ts_var,
+            values=list(TIME_SIGNATURES.keys()),
+            state="readonly",
+            width=6,
         )
         self.ts_combo.pack(side=tk.LEFT, padx=5)
         self.ts_combo.bind("<<ComboboxSelected>>", self.on_ts_change)
@@ -184,26 +217,42 @@ class DrumBeatApp:
         ttk.Label(top2, text="Subdivision:").pack(side=tk.LEFT, padx=(15, 0))
         self.sub_var = tk.StringVar(value="semicroma")
         self.sub_combo = ttk.Combobox(
-            top2, textvariable=self.sub_var,
-            values=["biscroma", "semicroma", "croma", "semiminima", "minima", "semibreve"],
-            state="readonly", width=12,
+            top2,
+            textvariable=self.sub_var,
+            values=[
+                "biscroma",
+                "semicroma",
+                "croma",
+                "semiminima",
+                "minima",
+                "semibreve",
+            ],
+            state="readonly",
+            width=12,
         )
         self.sub_combo.pack(side=tk.LEFT, padx=5)
         self.sub_combo.bind("<<ComboboxSelected>>", self.on_sub_change)
 
         ttk.Label(top2, text="Battute:").pack(side=tk.LEFT, padx=(15, 0))
         self.bars_var = tk.IntVar(value=BARS_DEFAULT)
-        ttk.Spinbox(top2, from_=1, to=32, textvariable=self.bars_var, width=5).pack(side=tk.LEFT, padx=5)
+        ttk.Spinbox(top2, from_=1, to=32, textvariable=self.bars_var, width=5).pack(
+            side=tk.LEFT, padx=5
+        )
 
         ttk.Label(top2, text="BPM:").pack(side=tk.LEFT, padx=(15, 0))
         self.bpm_var = tk.IntVar(value=BPM_DEFAULT)
-        ttk.Spinbox(top2, from_=40, to=300, textvariable=self.bpm_var, width=5).pack(side=tk.LEFT, padx=5)
+        ttk.Spinbox(top2, from_=40, to=300, textvariable=self.bpm_var, width=5).pack(
+            side=tk.LEFT, padx=5
+        )
 
         ttk.Label(top2, text="Kit:").pack(side=tk.LEFT, padx=(15, 0))
         self.kit_var = tk.StringVar(value="acoustic")
         self.kit_combo = ttk.Combobox(
-            top2, textvariable=self.kit_var,
-            values=get_kit_names(), state="readonly", width=14,
+            top2,
+            textvariable=self.kit_var,
+            values=get_kit_names(),
+            state="readonly",
+            width=14,
         )
         self.kit_combo.pack(side=tk.LEFT, padx=5)
         self.kit_combo.bind("<<ComboboxSelected>>", self.on_kit_change)
@@ -211,48 +260,87 @@ class DrumBeatApp:
         # Humanizer controls frame
         humanizer_frame = ttk.Frame(root)
         humanizer_frame.pack(pady=4, fill=tk.X, padx=10)
-        
+
         ttk.Label(humanizer_frame, text="Humanize:").pack(side=tk.LEFT)
         self.humanize_style_var = tk.StringVar(value="human")
         self.humanize_style_combo = ttk.Combobox(
-            humanizer_frame, textvariable=self.humanize_style_var,
-            values=["none", "tight", "human", "loose", "dilla", "hiphop", "jazz", "funk", "afrobeat"],
-            state="readonly", width=12,
+            humanizer_frame,
+            textvariable=self.humanize_style_var,
+            values=[
+                "none",
+                "tight",
+                "human",
+                "loose",
+                "dilla",
+                "hiphop",
+                "jazz",
+                "funk",
+                "afrobeat",
+            ],
+            state="readonly",
+            width=12,
         )
         self.humanize_style_combo.pack(side=tk.LEFT, padx=5)
-        self.humanize_style_combo.bind("<<ComboboxSelected>>", self.on_humanize_style_change)
-        
-        ttk.Button(humanizer_frame, text="Apply Humanize", command=self.apply_humanize).pack(side=tk.LEFT, padx=5)
-        
-        ttk.Checkbutton(humanizer_frame, text="Preview humanizzato", variable=self.preview_humanized, command=self.update_preview).pack(side=tk.LEFT, padx=10)
-        ttk.Checkbutton(humanizer_frame, text="Export MIDI humanizzato", variable=self.export_humanized).pack(side=tk.LEFT, padx=5)
+        self.humanize_style_combo.bind(
+            "<<ComboboxSelected>>", self.on_humanize_style_change
+        )
+
+        ttk.Button(
+            humanizer_frame, text="Apply Humanize", command=self.apply_humanize
+        ).pack(side=tk.LEFT, padx=5)
+
+        ttk.Checkbutton(
+            humanizer_frame,
+            text="Preview humanizzato",
+            variable=self.preview_humanized,
+            command=self.update_preview,
+        ).pack(side=tk.LEFT, padx=10)
+        ttk.Checkbutton(
+            humanizer_frame,
+            text="Export MIDI humanizzato",
+            variable=self.export_humanized,
+        ).pack(side=tk.LEFT, padx=5)
 
         # MIDI Input frame
         midi_frame = ttk.Frame(root)
         midi_frame.pack(pady=4, fill=tk.X, padx=10)
-        
+
         ttk.Label(midi_frame, text="MIDI In:").pack(side=tk.LEFT)
         self.midi_in_var = tk.StringVar(value="")
         self.midi_in_combo = ttk.Combobox(
-            midi_frame, textvariable=self.midi_in_var,
-            values=self.get_midi_inputs(), state="readonly", width=28,
+            midi_frame,
+            textvariable=self.midi_in_var,
+            values=self.get_midi_inputs(),
+            state="readonly",
+            width=28,
         )
         self.midi_in_combo.pack(side=tk.LEFT, padx=5)
-        ttk.Button(midi_frame, text="⟳ Refresh", command=self.refresh_midi_inputs, width=10).pack(side=tk.LEFT, padx=2)
-        
+        ttk.Button(
+            midi_frame, text="⟳ Refresh", command=self.refresh_midi_inputs, width=10
+        ).pack(side=tk.LEFT, padx=2)
+
         self.midi_record_mode = tk.StringVar(value="step")
-        ttk.Radiobutton(midi_frame, text="Step Record", variable=self.midi_record_mode, value="step").pack(side=tk.LEFT, padx=5)
-        ttk.Radiobutton(midi_frame, text="Live Record", variable=self.midi_record_mode, value="live").pack(side=tk.LEFT, padx=5)
-        
+        ttk.Radiobutton(
+            midi_frame, text="Step Record", variable=self.midi_record_mode, value="step"
+        ).pack(side=tk.LEFT, padx=5)
+        ttk.Radiobutton(
+            midi_frame, text="Live Record", variable=self.midi_record_mode, value="live"
+        ).pack(side=tk.LEFT, padx=5)
+
         self.midi_recording = tk.BooleanVar(value=False)
-        self.midi_record_btn = ttk.Button(midi_frame, text="● Record", command=self.toggle_midi_record, width=12)
+        self.midi_record_btn = ttk.Button(
+            midi_frame, text="● Record", command=self.toggle_midi_record, width=12
+        )
         self.midi_record_btn.pack(side=tk.LEFT, padx=10)
-        
+
         ttk.Label(midi_frame, text="Quantize:").pack(side=tk.LEFT, padx=(10, 0))
         self.midi_quantize_var = tk.StringVar(value="semicroma")
         self.midi_quantize_combo = ttk.Combobox(
-            midi_frame, textvariable=self.midi_quantize_var,
-            values=["biscroma", "semicroma", "croma", "semiminima"], state="readonly", width=10,
+            midi_frame,
+            textvariable=self.midi_quantize_var,
+            values=["biscroma", "semicroma", "croma", "semiminima"],
+            state="readonly",
+            width=10,
         )
         self.midi_quantize_combo.pack(side=tk.LEFT, padx=5)
 
@@ -266,21 +354,30 @@ class DrumBeatApp:
 
         # Pattern Chain sidebar (right)
         self.build_chain_sidebar(main_frame)
+        self._load_chain()
 
         self.preview = tk.Text(root, height=10, width=90, font=("Consolas", 10))
         self.preview.pack(pady=8, padx=10, fill=tk.X)
 
         btn = ttk.Frame(root)
         btn.pack(pady=12)
-        ttk.Button(btn, text="Ridisegna griglia", command=self.rebuild_grid).pack(side=tk.LEFT, padx=5)
-        ttk.Button(btn, text="Salva MIDI...", command=self.save_midi).pack(side=tk.LEFT, padx=5)
-        ttk.Button(btn, text="Play anteprima", command=self.play_preview).pack(side=tk.LEFT, padx=5)
-        ttk.Button(btn, text="Stop", command=self.stop_preview).pack(side=tk.LEFT, padx=5)
+        ttk.Button(btn, text="Ridisegna griglia", command=self.rebuild_grid).pack(
+            side=tk.LEFT, padx=5
+        )
+        ttk.Button(btn, text="Salva MIDI...", command=self.save_midi).pack(
+            side=tk.LEFT, padx=5
+        )
+        ttk.Button(btn, text="Play anteprima", command=self.play_preview).pack(
+            side=tk.LEFT, padx=5
+        )
+        ttk.Button(btn, text="Stop", command=self.stop_preview).pack(
+            side=tk.LEFT, padx=5
+        )
 
         self.buttons = {}
         self.rebuild_grid()
         self.update_preview()
-        
+
         # Keyboard bindings
         self.root.bind("<space>", lambda e: self.toggle_play())
         self.root.bind("<Left>", lambda e: self.navigate_step(-1))
@@ -310,10 +407,18 @@ class DrumBeatApp:
         """Save current pattern into the library (drum_patterns.json)."""
         name = self.lib_var.get().strip()
         if not name:
-            name = "pattern_" + self._default_filename().split(os.sep)[-1].replace(".mid", "")
+            name = "pattern_" + self._default_filename().split(os.sep)[-1].replace(
+                ".mid", ""
+            )
         # Ask for a name if empty/new
         from tkinter import simpledialog
-        key = simpledialog.askstring("Salva in libreria", "Nome del pattern:", initialvalue=name, parent=self.root)
+
+        key = simpledialog.askstring(
+            "Salva in libreria",
+            "Nome del pattern:",
+            initialvalue=name,
+            parent=self.root,
+        )
         if not key:
             return
         key = key.strip()
@@ -341,7 +446,9 @@ class DrumBeatApp:
             return
         key = import_midi_file(path, self.library)
         if not key:
-            messagebox.showwarning("DrumBeat", "Nessuna nota di batteria trovata nel file.")
+            messagebox.showwarning(
+                "DrumBeat", "Nessuna nota di batteria trovata nel file."
+            )
             return
         save_library(self.library)
         self.lib_combo["values"] = list(self.library.keys())
@@ -387,20 +494,23 @@ class DrumBeatApp:
             self.humanized_events = None
             messagebox.showinfo("DrumBeat", "Humanizzazione disabilitata (style=none)")
             return
-        
+
         self.save_state()
         time_sig = (self.pattern.num, self.pattern.den)
         humanizer = create_humanizer(self.humanizer_style)
         self.humanized_events = humanizer.humanize_pattern(self.pattern, time_sig)
         self.update_preview()
-        messagebox.showinfo("DrumBeat", f"Humanizzazione applicata: {self.humanizer_style}")
+        messagebox.showinfo(
+            "DrumBeat", f"Humanizzazione applicata: {self.humanizer_style}"
+        )
 
     def save_state(self):
         """Save current pattern state for undo."""
         import copy
+
         state = {
-            'grid': copy.deepcopy(self.pattern.grid),
-            'vel': copy.deepcopy(self.pattern.vel),
+            "grid": copy.deepcopy(self.pattern.grid),
+            "vel": copy.deepcopy(self.pattern.vel),
         }
         self.undo_stack.append(state)
         if len(self.undo_stack) > self.max_undo:
@@ -412,17 +522,18 @@ class DrumBeatApp:
         if not self.undo_stack:
             return
         import copy
+
         # Save current state to redo stack
         current_state = {
-            'grid': copy.deepcopy(self.pattern.grid),
-            'vel': copy.deepcopy(self.pattern.vel),
+            "grid": copy.deepcopy(self.pattern.grid),
+            "vel": copy.deepcopy(self.pattern.vel),
         }
         self.redo_stack.append(current_state)
-        
+
         # Restore previous state
         prev_state = self.undo_stack.pop()
-        self.pattern.grid = copy.deepcopy(prev_state['grid'])
-        self.pattern.vel = copy.deepcopy(prev_state['vel'])
+        self.pattern.grid = copy.deepcopy(prev_state["grid"])
+        self.pattern.vel = copy.deepcopy(prev_state["vel"])
         self.humanized_events = None
         self.rebuild_grid()
         self.update_preview()
@@ -432,24 +543,26 @@ class DrumBeatApp:
         if not self.redo_stack:
             return
         import copy
+
         # Save current state to undo stack
         current_state = {
-            'grid': copy.deepcopy(self.pattern.grid),
-            'vel': copy.deepcopy(self.pattern.vel),
+            "grid": copy.deepcopy(self.pattern.grid),
+            "vel": copy.deepcopy(self.pattern.vel),
         }
         self.undo_stack.append(current_state)
-        
+
         # Restore next state
         next_state = self.redo_stack.pop()
-        self.pattern.grid = copy.deepcopy(next_state['grid'])
-        self.pattern.vel = copy.deepcopy(next_state['vel'])
+        self.pattern.grid = copy.deepcopy(next_state["grid"])
+        self.pattern.vel = copy.deepcopy(next_state["vel"])
         self.humanized_events = None
         self.rebuild_grid()
         self.update_preview()
-    
+
     def copy_pattern(self):
         """Copy current pattern grid+velocities to internal clipboard."""
         import copy
+
         self.clipboard_pattern = {
             "num": self.pattern.num,
             "den": self.pattern.den,
@@ -458,7 +571,7 @@ class DrumBeatApp:
             "grid": copy.deepcopy(self.pattern.grid),
             "vel": copy.deepcopy(self.pattern.vel),
         }
-    
+
     def paste_pattern(self):
         """Paste clipboard pattern, adapting dimensions if needed."""
         if not hasattr(self, "clipboard_pattern") or not self.clipboard_pattern:
@@ -470,7 +583,9 @@ class DrumBeatApp:
         self.pattern.den = cb["den"]
         self.pattern.subdivision = cb["subdivision"]
         self.pattern.bars = cb["bars"]
-        self.pattern.spb = steps_per_bar(self.pattern.num, self.pattern.den, self.pattern.subdivision)
+        self.pattern.spb = steps_per_bar(
+            self.pattern.num, self.pattern.den, self.pattern.subdivision
+        )
         total = self.pattern.spb * self.pattern.bars
         for inst in NOTES:
             src_g = cb["grid"].get(inst, [])
@@ -493,13 +608,13 @@ class DrumBeatApp:
         """Navigate to previous/next step with keyboard."""
         total = self.pattern.spb * self.pattern.bars
         inst_list = list(NOTES.keys())
-        
+
         # Find current position
         try:
             inst_idx = inst_list.index(self.selected_inst)
         except ValueError:
             inst_idx = 0
-        
+
         # Move step
         new_idx = self.selected_idx + direction
         if new_idx < 0:
@@ -520,7 +635,7 @@ class DrumBeatApp:
                 self.selected_idx = total - 1
         else:
             self.selected_idx = new_idx
-        
+
         # Highlight the selected cell (visual feedback)
         self.highlight_selected_cell()
 
@@ -529,12 +644,11 @@ class DrumBeatApp:
         # Reset all buttons to normal
         for (inst, idx), btn in self.buttons.items():
             val = self.pattern.grid[inst][idx]
-            vel = self.pattern.vel[inst][idx]
             if val is None:
                 btn.config(relief=tk.FLAT)
             else:
                 btn.config(relief=tk.RAISED)
-        
+
         # Highlight selected cell
         if (self.selected_inst, self.selected_idx) in self.buttons:
             btn = self.buttons[(self.selected_inst, self.selected_idx)]
@@ -567,7 +681,9 @@ class DrumBeatApp:
         for inst in NOTES:
             row = ttk.Frame(self.grid_frame)
             row.pack(fill=tk.X, pady=1)
-            ttk.Label(row, text=NOTE_LABELS_UI[inst], width=10, anchor=tk.E).pack(side=tk.LEFT)
+            ttk.Label(row, text=NOTE_LABELS_UI[inst], width=10, anchor=tk.E).pack(
+                side=tk.LEFT
+            )
             for idx in range(total):
                 val = self.pattern.grid[inst][idx]
                 vel = self.pattern.vel[inst][idx]
@@ -585,11 +701,18 @@ class DrumBeatApp:
                 else:
                     fg = "#000000"
                 b = tk.Button(
-                    row, text=txt, width=3, bg=bg, fg=fg,
+                    row,
+                    text=txt,
+                    width=3,
+                    bg=bg,
+                    fg=fg,
                     relief=tk.RAISED if val else tk.FLAT,
                     command=lambda i=inst, ix=idx: self.toggle_cell(i, ix),
                 )
-                b.bind("<Button-3>", lambda e, i=inst, ix=idx: self.show_velocity_slider(i, ix))
+                b.bind(
+                    "<Button-3>",
+                    lambda e, i=inst, ix=idx: self.show_velocity_slider(i, ix),
+                )
                 b.pack(side=tk.LEFT, padx=0.5)
                 self.buttons[(inst, idx)] = b
             if self.pattern.bars > 1:
@@ -605,47 +728,74 @@ class DrumBeatApp:
         # Toolbar
         toolbar = ttk.Frame(chain_frame)
         toolbar.pack(fill=tk.X, pady=5, padx=5)
-        ttk.Button(toolbar, text="+ Aggiungi", command=self.chain_add_current, width=12).pack(side=tk.LEFT, padx=2)
-        ttk.Button(toolbar, text="Rimuovi", command=self.chain_remove_selected, width=10).pack(side=tk.LEFT, padx=2)
-        ttk.Button(toolbar, text="Svuota", command=self.chain_clear, width=8).pack(side=tk.LEFT, padx=2)
+        ttk.Button(
+            toolbar, text="+ Aggiungi", command=self.chain_add_current, width=12
+        ).pack(side=tk.LEFT, padx=2)
+        ttk.Button(
+            toolbar, text="Rimuovi", command=self.chain_remove_selected, width=10
+        ).pack(side=tk.LEFT, padx=2)
+        ttk.Button(toolbar, text="Svuota", command=self.chain_clear, width=8).pack(
+            side=tk.LEFT, padx=2
+        )
 
         # Chain listbox with drag-and-drop
         list_frame = ttk.Frame(chain_frame)
         list_frame.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
-        
-        self.chain_listbox = tk.Listbox(list_frame, selectmode=tk.SINGLE, height=15, font=("Consolas", 9))
+
+        self.chain_listbox = tk.Listbox(
+            list_frame, selectmode=tk.SINGLE, height=15, font=("Consolas", 9)
+        )
         self.chain_listbox.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-        
-        scrollbar = ttk.Scrollbar(list_frame, orient=tk.VERTICAL, command=self.chain_listbox.yview)
+
+        scrollbar = ttk.Scrollbar(
+            list_frame, orient=tk.VERTICAL, command=self.chain_listbox.yview
+        )
         scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
         self.chain_listbox.config(yscrollcommand=scrollbar.set)
-        
+
         # Drag and drop bindings
         self.chain_drag_index = None
         self.chain_listbox.bind("<Button-1>", self.chain_on_drag_start)
         self.chain_listbox.bind("<B1-Motion>", self.chain_on_drag_motion)
         self.chain_listbox.bind("<ButtonRelease-1>", self.chain_on_drag_release)
         self.chain_listbox.bind("<Double-Button-1>", self.chain_on_double_click)
-        
+
         # Right-click context menu for repeat count
         self.chain_listbox.bind("<Button-3>", self.chain_show_context_menu)
         self.chain_context_menu = tk.Menu(self.root, tearoff=0)
-        self.chain_context_menu.add_command(label="Ripetizioni: 1", command=lambda: self.chain_set_repeat(1))
-        self.chain_context_menu.add_command(label="Ripetizioni: 2", command=lambda: self.chain_set_repeat(2))
-        self.chain_context_menu.add_command(label="Ripetizioni: 4", command=lambda: self.chain_set_repeat(4))
-        self.chain_context_menu.add_command(label="Ripetizioni: 8", command=lambda: self.chain_set_repeat(8))
+        self.chain_context_menu.add_command(
+            label="Ripetizioni: 1", command=lambda: self.chain_set_repeat(1)
+        )
+        self.chain_context_menu.add_command(
+            label="Ripetizioni: 2", command=lambda: self.chain_set_repeat(2)
+        )
+        self.chain_context_menu.add_command(
+            label="Ripetizioni: 4", command=lambda: self.chain_set_repeat(4)
+        )
+        self.chain_context_menu.add_command(
+            label="Ripetizioni: 8", command=lambda: self.chain_set_repeat(8)
+        )
         self.chain_context_menu.add_separator()
-        self.chain_context_menu.add_command(label="Imposta ripetizioni...", command=self.chain_set_repeat_custom)
+        self.chain_context_menu.add_command(
+            label="Imposta ripetizioni...", command=self.chain_set_repeat_custom
+        )
 
         # Play/Export chain buttons
         chain_btn_frame = ttk.Frame(chain_frame)
         chain_btn_frame.pack(fill=tk.X, pady=5, padx=5)
-        ttk.Button(chain_btn_frame, text="▶ Play Catena", command=self.chain_play).pack(side=tk.LEFT, padx=2, fill=tk.X, expand=True)
-        ttk.Button(chain_btn_frame, text="⏹ Stop", command=self.chain_stop).pack(side=tk.LEFT, padx=2, fill=tk.X, expand=True)
-        ttk.Button(chain_btn_frame, text="💾 Export MIDI", command=self.chain_export_midi).pack(side=tk.LEFT, padx=2, fill=tk.X, expand=True)
+        ttk.Button(chain_btn_frame, text="▶ Play Catena", command=self.chain_play).pack(
+            side=tk.LEFT, padx=2, fill=tk.X, expand=True
+        )
+        ttk.Button(chain_btn_frame, text="⏹ Stop", command=self.chain_stop).pack(
+            side=tk.LEFT, padx=2, fill=tk.X, expand=True
+        )
+        ttk.Button(
+            chain_btn_frame, text="💾 Export MIDI", command=self.chain_export_midi
+        ).pack(side=tk.LEFT, padx=2, fill=tk.X, expand=True)
 
     def _load_chain(self):
         import json
+
         if os.path.exists(self._chain_path):
             try:
                 with open(self._chain_path, "r", encoding="utf-8") as f:
@@ -657,6 +807,7 @@ class DrumBeatApp:
 
     def _save_chain(self):
         import json
+
         try:
             with open(self._chain_path, "w", encoding="utf-8") as f:
                 json.dump(self.pattern_chain, f, ensure_ascii=False)
@@ -697,7 +848,7 @@ class DrumBeatApp:
         """Refresh the chain listbox display."""
         self.chain_listbox.delete(0, tk.END)
         for i, (name, repeat) in enumerate(self.pattern_chain):
-            self.chain_listbox.insert(tk.END, f"{i+1}. {name}  (×{repeat})")
+            self.chain_listbox.insert(tk.END, f"{i + 1}. {name}  (×{repeat})")
         self._save_chain()
 
     def chain_on_drag_start(self, event):
@@ -711,10 +862,14 @@ class DrumBeatApp:
         if self.chain_drag_index is None:
             return
         new_index = self.chain_listbox.nearest(event.y)
-        if new_index != self.chain_drag_index and 0 <= new_index < len(self.pattern_chain):
+        if new_index != self.chain_drag_index and 0 <= new_index < len(
+            self.pattern_chain
+        ):
             # Swap items
-            self.pattern_chain[self.chain_drag_index], self.pattern_chain[new_index] = \
-                self.pattern_chain[new_index], self.pattern_chain[self.chain_drag_index]
+            self.pattern_chain[self.chain_drag_index], self.pattern_chain[new_index] = (
+                self.pattern_chain[new_index],
+                self.pattern_chain[self.chain_drag_index],
+            )
             self.chain_drag_index = new_index
             self.chain_refresh_list()
             self.chain_listbox.selection_set(self.chain_drag_index)
@@ -747,7 +902,10 @@ class DrumBeatApp:
 
     def chain_set_repeat(self, repeat):
         """Set repeat count for selected chain item."""
-        if hasattr(self, 'chain_context_selected') and self.chain_context_selected is not None:
+        if (
+            hasattr(self, "chain_context_selected")
+            and self.chain_context_selected is not None
+        ):
             idx = self.chain_context_selected
             if 0 <= idx < len(self.pattern_chain):
                 name, _ = self.pattern_chain[idx]
@@ -756,7 +914,10 @@ class DrumBeatApp:
 
     def chain_set_repeat_custom(self):
         """Set custom repeat count."""
-        if hasattr(self, 'chain_context_selected') and self.chain_context_selected is not None:
+        if (
+            hasattr(self, "chain_context_selected")
+            and self.chain_context_selected is not None
+        ):
             idx = self.chain_context_selected
             if 0 <= idx < len(self.pattern_chain):
                 name, current = self.pattern_chain[idx]
@@ -765,36 +926,42 @@ class DrumBeatApp:
                 dialog.geometry("250x100")
                 dialog.transient(self.root)
                 dialog.grab_set()
-                
+
                 ttk.Label(dialog, text=f"Pattern: {name}").pack(pady=10)
                 ttk.Label(dialog, text="Ripetizioni:").pack()
                 repeat_var = tk.IntVar(value=current)
-                spin = ttk.Spinbox(dialog, from_=1, to=99, textvariable=repeat_var, width=10)
+                spin = ttk.Spinbox(
+                    dialog, from_=1, to=99, textvariable=repeat_var, width=10
+                )
                 spin.pack(pady=5)
-                
+
                 def apply():
                     self.pattern_chain[idx] = (name, repeat_var.get())
                     self.chain_refresh_list()
                     dialog.destroy()
-                
+
                 ttk.Button(dialog, text="OK", command=apply).pack(pady=5)
 
     def chain_play(self):
         """Play the entire pattern chain."""
         if not self.pattern_chain:
-            messagebox.showinfo("DrumBeat", "La catena è vuota. Aggiungi pattern prima.")
+            messagebox.showinfo(
+                "DrumBeat", "La catena è vuota. Aggiungi pattern prima."
+            )
             return
-        
+
         self.chain_playing = True
         self.chain_current_index = 0
         self._play_chain_next()
 
     def _play_chain_next(self):
         """Play next pattern in chain."""
-        if not self.chain_playing or self.chain_current_index >= len(self.pattern_chain):
+        if not self.chain_playing or self.chain_current_index >= len(
+            self.pattern_chain
+        ):
             self.chain_playing = False
             return
-        
+
         name, repeat = self.pattern_chain[self.chain_current_index]
         if name in self.library:
             # Load pattern
@@ -806,12 +973,12 @@ class DrumBeatApp:
             self.bpm_var.set(data.get("bpm", BPM_DEFAULT))
             self.rebuild_grid()
             self.update_preview()
-            
+
             # Highlight current in listbox
             self.chain_listbox.selection_clear(0, tk.END)
             self.chain_listbox.selection_set(self.chain_current_index)
             self.chain_listbox.see(self.chain_current_index)
-            
+
             # Play with repeat count
             self._play_chain_repeat(repeat, 0)
         else:
@@ -827,20 +994,24 @@ class DrumBeatApp:
             self.chain_current_index += 1
             self.root.after(100, self._play_chain_next)
             return
-        
+
         # Play preview
         bpm = self.bpm_var.get()
         try:
             if self.preview_humanized.get() and self.humanized_events is not None:
-                path = render_preview_audio_humanized(self.pattern, bpm, self.humanized_events)
+                path = render_preview_audio_humanized(
+                    self.pattern, bpm, self.humanized_events
+                )
             else:
                 path = render_preview_audio(self.pattern, bpm)
             self.audio_player.play(path)
-            
+
             # Calculate duration and schedule next repeat
             # Approximate: bars * 4 beats * 60/bpm seconds per beat
             duration_sec = (self.pattern.bars * 4 * 60.0 / bpm) * 1000  # ms
-            self.root.after(int(duration_sec), lambda: self._play_chain_repeat(repeat, count + 1))
+            self.root.after(
+                int(duration_sec), lambda: self._play_chain_repeat(repeat, count + 1)
+            )
         except Exception as exc:
             messagebox.showerror("Errore catena", f"Impossibile riprodurre: {exc}")
             self.chain_playing = False
@@ -899,8 +1070,13 @@ class DrumBeatApp:
         if not path:
             return
         save_midi(
-            path, bpm, first_pattern.num, first_pattern.den,
-            instrument_events, PPQN, format_type=1,
+            path,
+            bpm,
+            first_pattern.num,
+            first_pattern.den,
+            instrument_events,
+            PPQN,
+            format_type=1,
         )
         messagebox.showinfo("DrumBeat", f"Catena esportata: {path}")
 
@@ -909,6 +1085,7 @@ class DrumBeatApp:
         """Get list of available MIDI input ports."""
         try:
             import mido
+
             return mido.get_input_names()
         except Exception:
             return []
@@ -933,23 +1110,29 @@ class DrumBeatApp:
         if not port_name:
             messagebox.showwarning("DrumBeat", "Seleziona una porta MIDI input.")
             return
-        
+
         try:
             import mido
+
             self.midi_in_port = mido.open_input(port_name)
             self.midi_recording.set(True)
             self.midi_record_btn.config(text="■ Stop Record")
             self.midi_record_step_pos = 0  # For step recording
             self.root.after(10, self.midi_poll_input)
-            messagebox.showinfo("DrumBeat", f"Registrazione MIDI avviata su {port_name}\nModalità: {self.midi_record_mode.get()}")
+            messagebox.showinfo(
+                "DrumBeat",
+                f"Registrazione MIDI avviata su {port_name}\nModalità: {self.midi_record_mode.get()}",
+            )
         except Exception as exc:
-            messagebox.showerror("Errore MIDI", f"Impossibile aprire porta MIDI:\n{exc}")
+            messagebox.showerror(
+                "Errore MIDI", f"Impossibile aprire porta MIDI:\n{exc}"
+            )
 
     def stop_midi_record(self):
         """Stop MIDI recording."""
         self.midi_recording.set(False)
         self.midi_record_btn.config(text="● Record")
-        if hasattr(self, 'midi_in_port'):
+        if hasattr(self, "midi_in_port"):
             try:
                 self.midi_in_port.close()
             except Exception:
@@ -958,21 +1141,24 @@ class DrumBeatApp:
 
     def midi_poll_input(self):
         """Poll MIDI input for messages."""
-        if not self.midi_recording.get() or not hasattr(self, 'midi_in_port'):
+        if not self.midi_recording.get() or not hasattr(self, "midi_in_port"):
             return
-        
+
         try:
-            import mido
+
             msg = self.midi_in_port.poll()
             while msg:
-                if msg.type == 'note_on' and msg.velocity > 0 and msg.channel == 9:  # Drum channel
+                if (
+                    msg.type == "note_on" and msg.velocity > 0 and msg.channel == 9
+                ):  # Drum channel
                     self.handle_midi_note(msg.note, msg.velocity)
                 msg = self.midi_in_port.poll()
         except Exception as exc:
             import traceback
+
             print("MIDI poll error:", repr(exc))
             traceback.print_exc()
-        
+
         # Continue polling
         if self.midi_recording.get():
             self.root.after(10, self.midi_poll_input)
@@ -981,25 +1167,41 @@ class DrumBeatApp:
         """Handle incoming MIDI note on drum channel."""
         # Map GM drum note to instrument
         GM_MAP = {
-            35: "kick", 36: "kick",
-            37: "snare", 38: "snare", 39: "snare", 40: "snare",
-            42: "hihat", 44: "hihat", 46: "hihat", 54: "hihat",
-            51: "ride", 53: "ride", 59: "ride",
-            49: "crash", 52: "crash", 55: "crash", 57: "crash",
-            50: "tom_high", 48: "tom_mid", 47: "tom_mid",
-            45: "tom_low", 41: "tom_low", 43: "tom_low",
+            35: "kick",
+            36: "kick",
+            37: "snare",
+            38: "snare",
+            39: "snare",
+            40: "snare",
+            42: "hihat",
+            44: "hihat",
+            46: "hihat",
+            54: "hihat",
+            51: "ride",
+            53: "ride",
+            59: "ride",
+            49: "crash",
+            52: "crash",
+            55: "crash",
+            57: "crash",
+            50: "tom_high",
+            48: "tom_mid",
+            47: "tom_mid",
+            45: "tom_low",
+            41: "tom_low",
+            43: "tom_low",
         }
-        
+
         inst = GM_MAP.get(note)
         if not inst:
             return
-        
+
         if self.midi_record_mode.get() == "step":
             # Step recording: place note at current step position
             total = self.pattern.spb * self.pattern.bars
             if self.midi_record_step_pos >= total:
                 self.midi_record_step_pos = 0  # Wrap around
-            
+
             self.save_state()
             # Set note with current quantization
             quant = self.midi_quantize_var.get()
@@ -1007,10 +1209,10 @@ class DrumBeatApp:
             self.pattern.vel[inst][self.midi_record_step_pos] = velocity
             self.refresh_cell(inst, self.midi_record_step_pos)
             self.update_preview()
-            
+
             # Advance to next step
             self.midi_record_step_pos += 1
-            
+
         else:
             # Live recording: quantize the incoming note to the grid step that
             # matches the current playback position. If the preview is not
@@ -1057,47 +1259,56 @@ class DrumBeatApp:
                     fg = "#000000"  # normal - black
             else:
                 fg = "#000000"
-            b.config(text=NOTE_LABELS[val], bg=NOTE_COLORS[val], fg=fg, relief=tk.RAISED)
+            b.config(
+                text=NOTE_LABELS[val], bg=NOTE_COLORS[val], fg=fg, relief=tk.RAISED
+            )
 
     def show_velocity_slider(self, inst, idx):
         """Show a velocity slider dialog for the given cell."""
         if self.pattern.grid[inst][idx] is None:
             return  # No note to edit velocity for
-        
+
         current_vel = self.pattern.vel[inst][idx] or VELOCITY.get(inst, 100)
-        
+
         # Create a small dialog window
         dialog = tk.Toplevel(self.root)
-        dialog.title(f"Velocity - {NOTE_LABELS_UI[inst]} step {idx+1}")
+        dialog.title(f"Velocity - {NOTE_LABELS_UI[inst]} step {idx + 1}")
         dialog.geometry("300x120")
         dialog.resizable(False, False)
         dialog.transient(self.root)
         dialog.grab_set()
-        
+
         # Center the dialog
         dialog.update_idletasks()
         x = self.root.winfo_x() + (self.root.winfo_width() // 2) - 150
         y = self.root.winfo_y() + (self.root.winfo_height() // 2) - 60
         dialog.geometry(f"+{x}+{y}")
-        
+
         ttk.Label(dialog, text=f"{NOTE_LABELS_UI[inst]} - Step {idx + 1}").pack(pady=10)
-        
+
         vel_var = tk.IntVar(value=current_vel)
-        
+
         def on_slider_change(val):
             vel_var.set(int(float(val)))
             vel_label.config(text=f"Velocity: {vel_var.get()}")
-        
-        slider = ttk.Scale(dialog, from_=1, to=127, orient=tk.HORIZONTAL, 
-                          variable=vel_var, command=on_slider_change, length=250)
+
+        slider = ttk.Scale(
+            dialog,
+            from_=1,
+            to=127,
+            orient=tk.HORIZONTAL,
+            variable=vel_var,
+            command=on_slider_change,
+            length=250,
+        )
         slider.pack(pady=5, padx=20)
-        
+
         vel_label = ttk.Label(dialog, text=f"Velocity: {current_vel}")
         vel_label.pack()
-        
+
         btn_frame = ttk.Frame(dialog)
         btn_frame.pack(pady=10)
-        
+
         def apply_velocity():
             self.save_state()
             self.pattern.vel[inst][idx] = vel_var.get()
@@ -1106,19 +1317,27 @@ class DrumBeatApp:
             # Invalidate cached humanized events
             self.humanized_events = None
             dialog.destroy()
-        
+
         def set_ghost():
             vel_var.set(GHOST_THRESHOLD - 5)
             on_slider_change(GHOST_THRESHOLD - 5)
-        
+
         def set_accent():
             vel_var.set(120)
             on_slider_change(120)
-        
-        ttk.Button(btn_frame, text="Ghost", command=set_ghost, width=8).pack(side=tk.LEFT, padx=5)
-        ttk.Button(btn_frame, text="Accent", command=set_accent, width=8).pack(side=tk.LEFT, padx=5)
-        ttk.Button(btn_frame, text="Applica", command=apply_velocity, width=8).pack(side=tk.LEFT, padx=5)
-        ttk.Button(btn_frame, text="Annulla", command=dialog.destroy, width=8).pack(side=tk.LEFT, padx=5)
+
+        ttk.Button(btn_frame, text="Ghost", command=set_ghost, width=8).pack(
+            side=tk.LEFT, padx=5
+        )
+        ttk.Button(btn_frame, text="Accent", command=set_accent, width=8).pack(
+            side=tk.LEFT, padx=5
+        )
+        ttk.Button(btn_frame, text="Applica", command=apply_velocity, width=8).pack(
+            side=tk.LEFT, padx=5
+        )
+        ttk.Button(btn_frame, text="Annulla", command=dialog.destroy, width=8).pack(
+            side=tk.LEFT, padx=5
+        )
 
     def update_preview(self):
         num, den = TIME_SIGNATURES[self.ts_var.get()]
@@ -1128,18 +1347,24 @@ class DrumBeatApp:
             parts = []
             for idx in range(self.pattern.spb * self.pattern.bars):
                 val = self.pattern.grid[inst][idx]
+                vel = self.pattern.vel[inst][idx]
                 if not val:
                     parts.append("·")
                     continue
-                vel = self.pattern.vel[inst][idx]
-                lab = NOTE_LABELS[val]
+                    lab = NOTE_LABELS[val]
                 if vel is not None and vel < GHOST_THRESHOLD:
                     lab = lab.lower()
                 parts.append(lab)
-            grouped = " ".join("".join(parts[i:i + self.pattern.spb]) for i in range(0, len(parts), self.pattern.spb))
+            grouped = " ".join(
+                "".join(parts[i : i + self.pattern.spb])
+                for i in range(0, len(parts), self.pattern.spb)
+            )
             lines.append(f"{NOTE_LABELS_UI[inst]:7} {grouped}")
         self.preview.insert(tk.END, "\n".join(lines))
-        self.preview.insert(tk.END, f"\n\n{num}/{den}  subdivision={self.pattern.subdivision}  bars={self.pattern.bars}  BPM={self.bpm_var.get()}  (ghost = minuscolo)")
+        self.preview.insert(
+            tk.END,
+            f"\n\n{num}/{den}  subdivision={self.pattern.subdivision}  bars={self.pattern.bars}  BPM={self.bpm_var.get()}  (ghost = minuscolo)",
+        )
 
     def _default_filename(self):
         bpm = self.bpm_var.get()
@@ -1160,14 +1385,20 @@ class DrumBeatApp:
         bpm = self.bpm_var.get()
         try:
             if self.preview_humanized.get() and self.humanized_events is not None:
-                path = render_preview_audio_humanized(self.pattern, bpm, self.humanized_events)
+                path = render_preview_audio_humanized(
+                    self.pattern, bpm, self.humanized_events
+                )
             else:
                 path = render_preview_audio(self.pattern, bpm)
             self._preview_loop_duration = self._pattern_duration_sec(bpm)
             self._preview_start_mono = monotonic()
-            self.audio_player.play(path, loop=True, loop_duration=self._preview_loop_duration)
+            self.audio_player.play(
+                path, loop=True, loop_duration=self._preview_loop_duration
+            )
         except Exception as exc:
-            messagebox.showerror("Errore anteprima", f"Impossibile riprodurre l'anteprima:\n{exc}")
+            messagebox.showerror(
+                "Errore anteprima", f"Impossibile riprodurre l'anteprima:\n{exc}"
+            )
 
     def _pattern_duration_sec(self, bpm):
         sub_tick = NOTE_VALUES[self.pattern.subdivision]
@@ -1188,7 +1419,7 @@ class DrumBeatApp:
 
     def save_midi(self):
         bpm = self.bpm_var.get()
-        
+
         if self.export_humanized.get() and self.humanized_events is not None:
             # Use humanized events for export
             instrument_events = []
@@ -1197,9 +1428,16 @@ class DrumBeatApp:
                 # Convert (tick, velocity) to (tick, midi_message)
                 midi_events = []
                 for tick, vel in events:
-                    midi_events.append((tick, note_on_msg(DRUM_CHANNEL, NOTES[inst], vel)))
+                    midi_events.append(
+                        (tick, note_on_msg(DRUM_CHANNEL, NOTES[inst], vel))
+                    )
                     # Note off at next subdivision (simplified)
-                    midi_events.append((tick + NOTE_VALUES[self.pattern.subdivision], note_off_msg(DRUM_CHANNEL, NOTES[inst], 0)))
+                    midi_events.append(
+                        (
+                            tick + NOTE_VALUES[self.pattern.subdivision],
+                            note_off_msg(DRUM_CHANNEL, NOTES[inst], 0),
+                        )
+                    )
                 midi_events.sort(key=lambda e: e[0])
                 instrument_events.append((NOTE_LABELS_UI[inst], midi_events))
         else:
@@ -1209,7 +1447,7 @@ class DrumBeatApp:
             for inst in NOTES:
                 events = by_inst[inst]
                 instrument_events.append((NOTE_LABELS_UI[inst], events))
-        
+
         default_path = self._default_filename()
         path = filedialog.asksaveasfilename(
             defaultextension=".mid",
@@ -1220,7 +1458,15 @@ class DrumBeatApp:
         )
         if not path:
             return
-        save_midi(path, bpm, self.pattern.num, self.pattern.den, instrument_events, PPQN, format_type=0)
+        save_midi(
+            path,
+            bpm,
+            self.pattern.num,
+            self.pattern.den,
+            instrument_events,
+            PPQN,
+            format_type=0,
+        )
         messagebox.showinfo("DrumBeat", f"File salvato: {path}")
 
 

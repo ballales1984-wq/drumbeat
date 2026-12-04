@@ -8,7 +8,6 @@ Provides functions to make programmed drum patterns sound more natural by:
 """
 
 import random
-import math
 from typing import Dict, List, Optional, Tuple, Any
 
 from midi_writer import NOTE_VALUES, PPQN
@@ -16,37 +15,55 @@ from midi_writer import NOTE_VALUES, PPQN
 
 # Default velocity ranges per instrument (min, max, accent_threshold)
 VELOCITY_PROFILES = {
-    "kick":     {"base": 100, "range": 15, "ghost": 40, "accent": 115, "accent_prob": 0.15},
-    "snare":    {"base": 95,  "range": 20, "ghost": 35, "accent": 110, "accent_prob": 0.20},
-    "hihat":    {"base": 70,  "range": 25, "ghost": 30, "accent": 100, "accent_prob": 0.25},
-    "ride":     {"base": 75,  "range": 20, "ghost": 40, "accent": 95,  "accent_prob": 0.15},
-    "crash":    {"base": 90,  "range": 15, "ghost": 60, "accent": 110, "accent_prob": 0.10},
-    "tom_high": {"base": 95,  "range": 15, "ghost": 50, "accent": 110, "accent_prob": 0.15},
-    "tom_mid":  {"base": 95,  "range": 15, "ghost": 50, "accent": 110, "accent_prob": 0.15},
-    "tom_low":  {"base": 100, "range": 15, "ghost": 50, "accent": 110, "accent_prob": 0.15},
+    "kick": {"base": 100, "range": 15, "ghost": 40, "accent": 115, "accent_prob": 0.15},
+    "snare": {"base": 95, "range": 20, "ghost": 35, "accent": 110, "accent_prob": 0.20},
+    "hihat": {"base": 70, "range": 25, "ghost": 30, "accent": 100, "accent_prob": 0.25},
+    "ride": {"base": 75, "range": 20, "ghost": 40, "accent": 95, "accent_prob": 0.15},
+    "crash": {"base": 90, "range": 15, "ghost": 60, "accent": 110, "accent_prob": 0.10},
+    "tom_high": {
+        "base": 95,
+        "range": 15,
+        "ghost": 50,
+        "accent": 110,
+        "accent_prob": 0.15,
+    },
+    "tom_mid": {
+        "base": 95,
+        "range": 15,
+        "ghost": 50,
+        "accent": 110,
+        "accent_prob": 0.15,
+    },
+    "tom_low": {
+        "base": 100,
+        "range": 15,
+        "ghost": 50,
+        "accent": 110,
+        "accent_prob": 0.15,
+    },
 }
 
 # Groove templates: (swing_ratio, description)
 # swing_ratio: 0.5 = straight, >0.5 = swing (triplet feel)
 GROOVE_TEMPLATES = {
-    "straight":       (0.50, "Straight 8ths/16ths"),
-    "light_swing":    (0.55, "Light swing"),
-    "medium_swing":   (0.60, "Medium swing"),
-    "hard_swing":     (0.66, "Hard swing (triplet)"),
-    "shuffle":        (0.66, "Shuffle feel"),
-    "hiphop_swing":   (0.58, "Hip-hop swing"),
-    "drill_swing":    (0.53, "Drill slight swing"),
-    "afrobeat_push":  (0.52, "Afrobeat push feel"),
+    "straight": (0.50, "Straight 8ths/16ths"),
+    "light_swing": (0.55, "Light swing"),
+    "medium_swing": (0.60, "Medium swing"),
+    "hard_swing": (0.66, "Hard swing (triplet)"),
+    "shuffle": (0.66, "Shuffle feel"),
+    "hiphop_swing": (0.58, "Hip-hop swing"),
+    "drill_swing": (0.53, "Drill slight swing"),
+    "afrobeat_push": (0.52, "Afrobeat push feel"),
 }
 
 # Micro-timing profiles (in ticks, relative to PPQN=480)
 TIMING_PROFILES = {
-    "tight":       {"stddev": 2,   "push_pull": 0},   # Very tight, quantized
-    "human":       {"stddev": 6,   "push_pull": 1},   # Natural human feel
-    "loose":       {"stddev": 12,  "push_pull": 2},   # Loose, laid back
-    "dilla":       {"stddev": 8,   "push_pull": 3},   # Dilla-style off-grid
-    "rushed":      {"stddev": 5,   "push_pull": -3},  # Pushing the beat
-    "dragged":     {"stddev": 5,   "push_pull": 3},   # Dragging behind beat
+    "tight": {"stddev": 2, "push_pull": 0},  # Very tight, quantized
+    "human": {"stddev": 6, "push_pull": 1},  # Natural human feel
+    "loose": {"stddev": 12, "push_pull": 2},  # Loose, laid back
+    "dilla": {"stddev": 8, "push_pull": 3},  # Dilla-style off-grid
+    "rushed": {"stddev": 5, "push_pull": -3},  # Pushing the beat
+    "dragged": {"stddev": 5, "push_pull": 3},  # Dragging behind beat
 }
 
 
@@ -112,7 +129,9 @@ class Humanizer:
         vel = base_velocity
 
         # Apply profile range
-        range_factor = {"tight": 0.3, "human": 1.0, "loose": 1.5}.get(self.velocity_profile, 1.0)
+        range_factor = {"tight": 0.3, "human": 1.0, "loose": 1.5}.get(
+            self.velocity_profile, 1.0
+        )
         variation = self.rng.uniform(-profile["range"], profile["range"]) * range_factor
         vel += variation
 
@@ -125,7 +144,9 @@ class Humanizer:
             vel += self.rng.uniform(5, 20)
 
         # Ghost notes
-        if self.rng.random() < self.ghost_probability * (1.5 if instrument == "snare" else 1.0):
+        if self.rng.random() < self.ghost_probability * (
+            1.5 if instrument == "snare" else 1.0
+        ):
             vel = self.rng.randint(profile["ghost"], profile["ghost"] + 15)
 
         # Accents
@@ -187,7 +208,9 @@ class Humanizer:
 
         # Hi-hats/ride often slightly ahead (push) for groove
         if instrument in ("hihat", "ride") and not is_downbeat:
-            offset -= 1 * {"human": 1, "loose": 2, "dilla": 3}.get(self.timing_profile, 1)
+            offset -= 1 * {"human": 1, "loose": 2, "dilla": 3}.get(
+                self.timing_profile, 1
+            )
 
         # Kick drum sometimes slightly behind for "pocket"
         if instrument == "kick" and not is_downbeat:
@@ -229,7 +252,6 @@ class Humanizer:
 
         # Determine if this is an "off-beat" position for swing
         # Swing affects every other subdivision (the "and" of the beat)
-        pos_in_quarter = (tick % quarter_tick) / quarter_tick
 
         # Apply swing to off-beats (positions around 0.25, 0.75, etc.)
         # This is a simplified swing implementation
@@ -279,20 +301,28 @@ class Humanizer:
 
                     # Check if downbeat or backbeat
                     beat_num = (tick // PPQN) % num + 1
-                    is_downbeat = (beat_num == 1 and i == 0)
-                    is_backbeat = (num == 4 and beat_num in (2, 4) and i == 0)
+                    is_downbeat = beat_num == 1 and i == 0
+                    is_backbeat = num == 4 and beat_num in (2, 4) and i == 0
 
                     # Base velocity
-                    base_vel = pattern.vel[inst][gi] or VELOCITY_PROFILES.get(inst, {}).get("base", 100)
+                    base_vel = pattern.vel[inst][gi] or VELOCITY_PROFILES.get(
+                        inst, {}
+                    ).get("base", 100)
 
                     # Humanize velocity
-                    vel = self.humanize_velocity(inst, base_vel, pos_in_bar, is_downbeat, is_backbeat)
+                    vel = self.humanize_velocity(
+                        inst, base_vel, pos_in_bar, is_downbeat, is_backbeat
+                    )
 
                     # Humanize timing
-                    timing_offset = self.humanize_timing(inst, tick, pattern.subdivision, pos_in_bar, is_downbeat)
+                    timing_offset = self.humanize_timing(
+                        inst, tick, pattern.subdivision, pos_in_bar, is_downbeat
+                    )
 
                     # Apply groove
-                    groove_offset = self.apply_groove(tick, pattern.subdivision, pos_in_bar)
+                    groove_offset = self.apply_groove(
+                        tick, pattern.subdivision, pos_in_bar
+                    )
 
                     # Final tick
                     final_tick = tick + timing_offset + groove_offset
@@ -327,15 +357,69 @@ def create_humanizer(
         - "none": No humanization
     """
     presets = {
-        "tight":      {"velocity_profile": "tight", "timing_profile": "tight", "groove": "straight", "ghost_probability": 0.02, "accent_probability": 0.05},
-        "human":      {"velocity_profile": "human", "timing_profile": "human", "groove": "straight", "ghost_probability": 0.10, "accent_probability": 0.15},
-        "loose":      {"velocity_profile": "loose", "timing_profile": "loose", "groove": "straight", "ghost_probability": 0.15, "accent_probability": 0.20},
-        "dilla":      {"velocity_profile": "human", "timing_profile": "dilla", "groove": "hiphop_swing", "ghost_probability": 0.12, "accent_probability": 0.18},
-        "hiphop":     {"velocity_profile": "human", "timing_profile": "human", "groove": "hiphop_swing", "ghost_probability": 0.08, "accent_probability": 0.15},
-        "jazz":       {"velocity_profile": "human", "timing_profile": "human", "groove": "medium_swing", "ghost_probability": 0.15, "accent_probability": 0.20},
-        "funk":       {"velocity_profile": "loose", "timing_profile": "human", "groove": "light_swing", "ghost_probability": 0.25, "accent_probability": 0.25},
-        "afrobeat":   {"velocity_profile": "human", "timing_profile": "human", "groove": "afrobeat_push", "ghost_probability": 0.10, "accent_probability": 0.15},
-        "none":       {"velocity_profile": "none", "timing_profile": "tight", "groove": "straight", "ghost_probability": 0.0, "accent_probability": 0.0},
+        "tight": {
+            "velocity_profile": "tight",
+            "timing_profile": "tight",
+            "groove": "straight",
+            "ghost_probability": 0.02,
+            "accent_probability": 0.05,
+        },
+        "human": {
+            "velocity_profile": "human",
+            "timing_profile": "human",
+            "groove": "straight",
+            "ghost_probability": 0.10,
+            "accent_probability": 0.15,
+        },
+        "loose": {
+            "velocity_profile": "loose",
+            "timing_profile": "loose",
+            "groove": "straight",
+            "ghost_probability": 0.15,
+            "accent_probability": 0.20,
+        },
+        "dilla": {
+            "velocity_profile": "human",
+            "timing_profile": "dilla",
+            "groove": "hiphop_swing",
+            "ghost_probability": 0.12,
+            "accent_probability": 0.18,
+        },
+        "hiphop": {
+            "velocity_profile": "human",
+            "timing_profile": "human",
+            "groove": "hiphop_swing",
+            "ghost_probability": 0.08,
+            "accent_probability": 0.15,
+        },
+        "jazz": {
+            "velocity_profile": "human",
+            "timing_profile": "human",
+            "groove": "medium_swing",
+            "ghost_probability": 0.15,
+            "accent_probability": 0.20,
+        },
+        "funk": {
+            "velocity_profile": "loose",
+            "timing_profile": "human",
+            "groove": "light_swing",
+            "ghost_probability": 0.25,
+            "accent_probability": 0.25,
+        },
+        "afrobeat": {
+            "velocity_profile": "human",
+            "timing_profile": "human",
+            "groove": "afrobeat_push",
+            "ghost_probability": 0.10,
+            "accent_probability": 0.15,
+        },
+        "none": {
+            "velocity_profile": "none",
+            "timing_profile": "tight",
+            "groove": "straight",
+            "ghost_probability": 0.0,
+            "accent_probability": 0.0,
+        },
     }
 
     config = presets.get(style, presets["human"])
@@ -351,12 +435,12 @@ def apply_humanization_to_pattern(pattern, time_signature, style="human", seed=N
 
 # Default velocity constants for backward compatibility
 VELOCITY = {
-    "kick":     100,
-    "snare":    95,
-    "hihat":    70,
-    "ride":     75,
-    "crash":    90,
+    "kick": 100,
+    "snare": 95,
+    "hihat": 70,
+    "ride": 75,
+    "crash": 90,
     "tom_high": 95,
-    "tom_mid":  95,
-    "tom_low":  100,
+    "tom_mid": 95,
+    "tom_low": 100,
 }
