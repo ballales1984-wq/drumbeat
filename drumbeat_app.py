@@ -184,6 +184,10 @@ class DrumBeatApp:
         self.chain_current_index = 0
         self._preview_loop_duration = 0.0
         self._preview_start_mono = 0.0
+        self.clipboard_pattern = None
+        self._chain_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pattern_chain.json")
+        self._load_chain()
+        root.protocol("WM_DELETE_WINDOW", self._on_close)
 
         top = ttk.Frame(root)
         top.pack(pady=8, fill=tk.X, padx=10)
@@ -318,6 +322,8 @@ class DrumBeatApp:
         self.root.bind("<Control-z>", lambda e: self.undo())
         self.root.bind("<Control-y>", lambda e: self.redo())
         self.root.bind("<Control-Z>", lambda e: self.redo())  # Shift+Ctrl+Z
+        self.root.bind("<Control-c>", lambda e: self.copy_pattern())
+        self.root.bind("<Control-v>", lambda e: self.paste_pattern())
         # Focus the root to receive key events
         self.root.focus_set()
 
@@ -474,8 +480,43 @@ class DrumBeatApp:
         self.humanized_events = None
         self.rebuild_grid()
         self.update_preview()
-
-    def toggle_play(self):
+    
+    def copy_pattern(self):
+        """Copy current pattern grid+velocities to internal clipboard."""
+        import copy
+        self.clipboard_pattern = {
+            "num": self.pattern.num,
+            "den": self.pattern.den,
+            "subdivision": self.pattern.subdivision,
+            "bars": self.pattern.bars,
+            "grid": copy.deepcopy(self.pattern.grid),
+            "vel": copy.deepcopy(self.pattern.vel),
+        }
+    
+    def paste_pattern(self):
+        """Paste clipboard pattern, adapting dimensions if needed."""
+        if not hasattr(self, "clipboard_pattern") or not self.clipboard_pattern:
+            return
+        cb = self.clipboard_pattern
+        self.save_state()
+        # Apply time signature / subdivision / bars from clipboard
+        self.pattern.num = cb["num"]
+        self.pattern.den = cb["den"]
+        self.pattern.subdivision = cb["subdivision"]
+        self.pattern.bars = cb["bars"]
+        self.pattern.spb = steps_per_bar(self.pattern.num, self.pattern.den, self.pattern.subdivision)
+        total = self.pattern.spb * self.pattern.bars
+        for inst in NOTES:
+            src_g = cb["grid"].get(inst, [])
+            src_v = cb["vel"].get(inst, [])
+            self.pattern.grid[inst] = (list(src_g) + [None] * total)[:total]
+            self.pattern.vel[inst] = (list(src_v) + [None] * total)[:total]
+        self.ts_var.set(f"{self.pattern.num}/{self.pattern.den}")
+        self.sub_var.set(self.pattern.subdivision)
+        self.bars_var.set(self.pattern.bars)
+        self.humanized_events = None
+        self.rebuild_grid()
+        self.update_preview()
         """Toggle play/stop preview."""
         if self.audio_player.is_playing():
             self.stop_preview()
@@ -637,6 +678,29 @@ class DrumBeatApp:
         ttk.Button(chain_btn_frame, text="⏹ Stop", command=self.chain_stop).pack(side=tk.LEFT, padx=2, fill=tk.X, expand=True)
         ttk.Button(chain_btn_frame, text="💾 Export MIDI", command=self.chain_export_midi).pack(side=tk.LEFT, padx=2, fill=tk.X, expand=True)
 
+    def _load_chain(self):
+        import json
+        if os.path.exists(self._chain_path):
+            try:
+                with open(self._chain_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                self.pattern_chain = [tuple(x) for x in data]
+            except Exception:
+                self.pattern_chain = []
+        self.chain_refresh_list()
+
+    def _save_chain(self):
+        import json
+        try:
+            with open(self._chain_path, "w", encoding="utf-8") as f:
+                json.dump(self.pattern_chain, f, ensure_ascii=False)
+        except Exception:
+            pass
+
+    def _on_close(self):
+        self._save_chain()
+        self.root.destroy()
+
     def chain_add_current(self):
         """Add current pattern to chain."""
         name = self.lib_var.get().strip() if self.lib_var.get() else "Current Pattern"
@@ -668,6 +732,7 @@ class DrumBeatApp:
         self.chain_listbox.delete(0, tk.END)
         for i, (name, repeat) in enumerate(self.pattern_chain):
             self.chain_listbox.insert(tk.END, f"{i+1}. {name}  (×{repeat})")
+        self._save_chain()
 
     def chain_on_drag_start(self, event):
         """Start drag operation."""
