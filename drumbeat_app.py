@@ -8,57 +8,10 @@ from tkinter import ttk, filedialog, messagebox
 import os
 from time import monotonic
 
-from midi_writer import (
-    PPQN,
-    TICK_PER_QUARTER,
-    NOTE_VALUES,
-    NOTE_LABELS,
-    NOTE_COLORS,
-    TIME_SIGNATURES,
-    DEFAULT_SUBDIVISION,
-    CYCLE_ORDER,
-    note_on_msg,
-    note_off_msg,
-    save_midi,
-)
+from constants import NOTES, NOTE_LABELS_UI, VELOCITY, DRUM_CHANNEL, GM_MAP
 from library import load_library, save_library, import_midi_file
 from audio_preview import render_preview_audio, render_preview_audio_humanized, AudioPlayer, set_kit, get_kit_names
 from humanizer import create_humanizer, apply_humanization_to_pattern
-
-DRUM_CHANNEL = 9
-
-NOTES = {
-    "kick":     36,
-    "snare":    38,
-    "hihat":    42,
-    "ride":     51,
-    "crash":    49,
-    "tom_high": 50,
-    "tom_mid":  48,
-    "tom_low":  41,
-}
-
-NOTE_LABELS_UI = {
-    "kick":     "Kick",
-    "snare":    "Snare",
-    "hihat":    "Hat",
-    "ride":     "Ride",
-    "crash":    "Crash",
-    "tom_high": "Tom Hi",
-    "tom_mid":  "Tom Mid",
-    "tom_low":  "Tom Lo",
-}
-
-VELOCITY = {
-    "kick":     100,
-    "snare":    95,
-    "hihat":    70,
-    "ride":     75,
-    "crash":    90,
-    "tom_high": 95,
-    "tom_mid":  95,
-    "tom_low":  100,
-}
 
 GHOST_THRESHOLD = 45
 

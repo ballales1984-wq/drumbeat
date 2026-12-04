@@ -19,18 +19,10 @@ from midi_writer import NOTE_VALUES
 
 LIBRARY_PATH = os.path.join(os.path.dirname(__file__), "drum_patterns.json")
 
-INSTRUMENTS = ["kick", "snare", "hihat", "ride", "crash", "tom_high", "tom_mid", "tom_low"]
+from constants import INSTRUMENTS as _INSTRUMENTS, GM_MAP as _GM_MAP
 
-# General MIDI drum map -> DrumBeat instrument
-GM_MAP = {
-    35: "kick", 36: "kick",
-    37: "snare", 38: "snare", 39: "snare", 40: "snare",
-    42: "hihat", 44: "hihat", 46: "hihat", 54: "hihat",
-    51: "ride", 53: "ride", 59: "ride",
-    49: "crash", 52: "crash", 55: "crash", 57: "crash",
-    50: "tom_high", 48: "tom_mid", 47: "tom_mid",
-    45: "tom_low", 41: "tom_low", 43: "tom_low",
-}
+INSTRUMENTS = _INSTRUMENTS
+GM_MAP = _GM_MAP
 
 # candidate subdivisions, coarsest first
 _SUBDIVISIONS = ["semiminima", "croma", "semicroma", "biscroma"]

@@ -10,22 +10,11 @@ import threading
 import winsound
 from time import monotonic as _now
 
-from midi_writer import PPQN, NOTE_VALUES, DRUM_CHANNEL
+from constants import NOTES, DRUM_CHANNEL
 
 SAMPLE_RATE = 44100
 
 SAMPLES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples")
-
-NOTES = {
-    "kick":     36,
-    "snare":    38,
-    "hihat":    42,
-    "ride":     51,
-    "crash":    49,
-    "tom_high": 50,
-    "tom_mid":  48,
-    "tom_low":  41,
-}
 
 KITS = {
     "hard-trap": {
