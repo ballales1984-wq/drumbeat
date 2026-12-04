@@ -197,6 +197,7 @@ class DrumBeatApp:
         self.lib_combo.pack(side=tk.LEFT, padx=5)
         self.lib_combo.bind("<<ComboboxSelected>>", self.on_library_select)
         ttk.Button(top, text="Importa MIDI...", command=self.import_midi).pack(side=tk.LEFT, padx=5)
+        ttk.Button(top, text="Salva in libreria", command=self.save_to_library).pack(side=tk.LEFT, padx=5)
 
         top2 = ttk.Frame(root)
         top2.pack(pady=4, fill=tk.X, padx=10)
@@ -333,7 +334,33 @@ class DrumBeatApp:
         self.rebuild_grid()
         self.update_preview()
 
-    def import_midi(self):
+    def save_to_library(self):
+        """Save current pattern into the library (drum_patterns.json)."""
+        name = self.lib_var.get().strip()
+        if not name:
+            name = "pattern_" + self._default_filename().split(os.sep)[-1].replace(".mid", "")
+        # Ask for a name if empty/new
+        from tkinter import simpledialog
+        key = simpledialog.askstring("Salva in libreria", "Nome del pattern:", initialvalue=name, parent=self.root)
+        if not key:
+            return
+        key = key.strip()
+        if not key:
+            return
+        bpm = self.bpm_var.get()
+        data = {
+            "time_signature": [self.pattern.num, self.pattern.den],
+            "subdivision": self.pattern.subdivision,
+            "bars": self.pattern.bars,
+            "bpm": bpm,
+            "grid": {inst: list(self.pattern.grid[inst]) for inst in NOTES},
+            "velocities": {inst: list(self.pattern.vel[inst]) for inst in NOTES},
+        }
+        self.library[key] = data
+        save_library(self.library)
+        self.lib_combo["values"] = list(self.library.keys())
+        self.lib_var.set(key)
+        messagebox.showinfo("DrumBeat", f"Pattern salvato in libreria:\n{key}")
         path = filedialog.askopenfilename(
             filetypes=[("MIDI file", "*.mid")],
             title="Importa un ritmo MIDI nella libreria",
@@ -910,8 +937,10 @@ class DrumBeatApp:
                 if msg.type == 'note_on' and msg.velocity > 0 and msg.channel == 9:  # Drum channel
                     self.handle_midi_note(msg.note, msg.velocity)
                 msg = self.midi_in_port.poll()
-        except Exception:
-            pass
+        except Exception as exc:
+            import traceback
+            print("MIDI poll error:", repr(exc))
+            traceback.print_exc()
         
         # Continue polling
         if self.midi_recording.get():
