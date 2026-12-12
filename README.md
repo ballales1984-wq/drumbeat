@@ -4,7 +4,7 @@ App standalone Python + Tkinter che genera loop di batteria pre-generati in form
 
 ## Caratteristiche
 
-- **Pattern reali**: libreria di partiture di batteria (Rock, Funk, Jazz, Reggae, Bossa Nova, Samba, Afro-Cuban 6/8, Metal, ecc.)
+- **Pattern reali**: libreria di partiture di batteria (Rock, Funk, Jazz, Reggae, Bossa Nova, Samba, Afro-Cuban 6/8, Metal, Blues Chicago/Texas, shuffle 12/8 e 6/8, boogie, jump blues, half-time, waltz 3/4 e train beat 2/4, ecc.)
 - **Time signature**: 4/4, 6/8, 3/4, 2/4, 12/8
 - **Durata note**: biscroma, semicroma, croma, semiminima, minima, semibreve
 - **Strumenti**: Kick, Snare, Hi-hat, Ride, Crash, Tom Hi, Tom Mid, Tom Lo
