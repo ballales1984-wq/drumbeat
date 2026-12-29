@@ -32,6 +32,7 @@ from audio_preview import (
     get_kit_names,
 )
 from humanizer import create_humanizer
+import drum_rag
 
 GHOST_THRESHOLD = 45
 
@@ -301,6 +302,28 @@ class DrumBeatApp:
             variable=self.export_humanized,
         ).pack(side=tk.LEFT, padx=5)
 
+        # RAG frame
+        rag_frame = ttk.Frame(root)
+        rag_frame.pack(pady=4, fill=tk.X, padx=10)
+
+        ttk.Label(rag_frame, text="RAG:").pack(side=tk.LEFT)
+        self.rag_query_var = tk.StringVar(value="")
+        self.rag_entry = ttk.Entry(rag_frame, textvariable=self.rag_query_var, width=30)
+        self.rag_entry.pack(side=tk.LEFT, padx=5)
+        self.rag_compose_btn = ttk.Button(
+            rag_frame, text="Componi dal RAG", command=self.compose_rag_pattern
+        )
+        self.rag_compose_btn.pack(side=tk.LEFT, padx=5)
+        self.rag_like_btn = ttk.Button(
+            rag_frame, text="Mi piace", command=lambda: self.rag_feedback(True)
+        )
+        self.rag_like_btn.pack(side=tk.LEFT, padx=5)
+        self.rag_dislike_btn = ttk.Button(
+            rag_frame, text="Non mi piace", command=lambda: self.rag_feedback(False)
+        )
+        self.rag_dislike_btn.pack(side=tk.LEFT, padx=5)
+        self.rag_last_name = tk.StringVar(value="")
+
         # MIDI Input frame
         midi_frame = ttk.Frame(root)
         midi_frame.pack(pady=4, fill=tk.X, padx=10)
@@ -503,6 +526,36 @@ class DrumBeatApp:
         messagebox.showinfo(
             "DrumBeat", f"Humanizzazione applicata: {self.humanizer_style}"
         )
+
+    def compose_rag_pattern(self):
+        query = self.rag_query_var.get().strip()
+        if not query:
+            return
+        engine = drum_rag.get_engine()
+        result = engine.compose(query)
+        if result is None:
+            messagebox.showwarning("RAG", f"Nessun pattern trovato per: {query!r}")
+            return
+        data, name = result
+        pattern = Pattern.from_dict(data)
+        self.pattern = pattern
+        self.ts_var.set(f"{pattern.num}/{pattern.den}")
+        self.sub_var.set(pattern.subdivision)
+        self.bars_var.set(pattern.bars)
+        if data.get("bpm"):
+            self.bpm_var.set(data["bpm"])
+        self.rag_last_name.set(name)
+        self.rebuild_grid()
+        self.update_preview()
+        messagebox.showinfo("RAG", f"Pattern RAG '{name}' caricato nella griglia.")
+
+    def rag_feedback(self, like):
+        name = self.rag_last_name.get()
+        if not name:
+            return
+        engine = drum_rag.get_engine()
+        engine.rate(name, like)
+        messagebox.showinfo("RAG", f"Feedback registrato per '{name}'")
 
     def save_state(self):
         """Save current pattern state for undo."""

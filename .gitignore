@@ -10,3 +10,4 @@ export/
 .DS_Store
 Thumbs.db
 .kilo/
+drum_rag_state.json
